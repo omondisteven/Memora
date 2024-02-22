@@ -18,7 +18,7 @@ export default function SidebarItem({
     <li
       className={cn(
         "rounded-lg  hover:bg-slate-100",
-        path == currentPath ? "bg-slate-100" : "",
+        path == currentPath ? "bg-gray-50" : "",
       )}
     >
       <Link href={path} className="flex w-full space-x-2 px-3 py-2">

@@ -126,8 +126,8 @@ const sidebar: SidebarsConfig = {
         },
         {
           type: "doc",
-          id: "API/get-a-bookmarks-in-a-list",
-          label: "Get a bookmarks in a list",
+          id: "API/get-bookmarks-in-the-list",
+          label: "Get bookmarks in the list",
           className: "api-method get",
         },
         {
@@ -156,6 +156,12 @@ const sidebar: SidebarsConfig = {
         },
         {
           type: "doc",
+          id: "API/create-a-new-tag",
+          label: "Create a new tag",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
           id: "API/get-a-single-tag",
           label: "Get a single tag",
           className: "api-method get",
@@ -174,8 +180,8 @@ const sidebar: SidebarsConfig = {
         },
         {
           type: "doc",
-          id: "API/get-a-bookmarks-with-the-tag",
-          label: "Get a bookmarks with the tag",
+          id: "API/get-bookmarks-with-the-tag",
+          label: "Get bookmarks with the tag",
           className: "api-method get",
         },
       ],
@@ -230,6 +236,24 @@ const sidebar: SidebarsConfig = {
           type: "doc",
           id: "API/get-current-user-stats",
           label: "Get current user stats",
+          className: "api-method get",
+        },
+      ],
+    },
+    {
+      type: "category",
+      label: "Assets",
+      items: [
+        {
+          type: "doc",
+          id: "API/upload-a-new-asset",
+          label: "Upload a new asset",
+          className: "api-method post",
+        },
+        {
+          type: "doc",
+          id: "API/get-a-single-asset",
+          label: "Get a single asset",
           className: "api-method get",
         },
       ],

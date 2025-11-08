@@ -66,6 +66,12 @@ const sidebar: SidebarsConfig = {
         },
         {
           type: "doc",
+          id: "api/get-lists-of-a-bookmark",
+          label: "Get lists of a bookmark",
+          className: "api-method get",
+        },
+        {
+          type: "doc",
           id: "api/get-highlights-of-a-bookmark",
           label: "Get highlights of a bookmark",
           className: "api-method get",

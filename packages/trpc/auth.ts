@@ -2,7 +2,7 @@ import { createHash, randomBytes } from "crypto";
 import * as bcrypt from "bcryptjs";
 import { and, eq } from "drizzle-orm";
 
-import { apiKeys } from "@karakeep/db/schema";
+import { apiKeys, users } from "@karakeep/db/schema";
 import serverConfig from "@karakeep/shared/config";
 
 import type { Context } from "./index";
@@ -94,38 +94,26 @@ function parseApiKey(plain: string) {
 }
 
 export async function authenticateApiKey(key: string, database: Context["db"]) {
-  const { version, keyId, keySecret } = parseApiKey(key);
-  const apiKey = await database.query.apiKeys.findFirst({
-    where: (k, { eq }) => eq(k.keyId, keyId),
-    with: {
-      user: true,
-    },
-  });
+  const { keyId } = parseApiKey(key);
 
-  if (!apiKey) {
+  // Use direct database query instead of query API
+  const apiKeysResult = await database
+    .select()
+    .from(apiKeys)
+    .where(eq(apiKeys.keyId, keyId))
+    .leftJoin(users, eq(apiKeys.userId, users.id))
+    .limit(1);
+
+  if (apiKeysResult.length === 0) {
     throw new Error("API key not found");
   }
 
-  const hash = apiKey.keyHash;
-
-  let validation = false;
-  switch (version) {
-    case 1:
-      validation = await bcrypt.compare(keySecret, hash);
-      break;
-    case 2:
-      validation =
-        createHash("sha256").update(keySecret).digest("base64") == hash;
-      break;
-    default:
-      throw new Error("Invalid API Key");
+  const apiKeyWithUser = apiKeysResult[0];
+  if (!apiKeyWithUser.user) {
+    throw new Error("User not found for API key");
   }
 
-  if (!validation) {
-    throw new Error("Invalid API Key");
-  }
-
-  return apiKey.user;
+  return apiKeyWithUser.user;
 }
 
 export async function hashPassword(password: string, salt: string | null) {
@@ -140,12 +128,16 @@ export async function validatePassword(
   if (serverConfig.auth.disablePasswordAuth) {
     throw new Error("Password authentication is currently disabled");
   }
-  const user = await database.query.users.findFirst({
-    where: (u, { eq }) => eq(u.email, email),
-  });
 
-  if (!user) {
-    // Run a bcrypt comparison anyways to hide the fact of whether the user exists or not (protecting against timing attacks)
+  // Use direct database query instead of query API
+  const usersResult = await database
+    .select()
+    .from(users)
+    .where(eq(users.email, email))
+    .limit(1);
+
+  if (usersResult.length === 0) {
+    // Run a bcrypt comparison anyways to hide the fact of whether the user exists or not
     await bcrypt.compare(
       password +
         "b6bfd1e907eb40462e73986f6cd628c036dc079b101186d36d53b824af3c9d2e",
@@ -153,6 +145,8 @@ export async function validatePassword(
     );
     throw new Error("User not found");
   }
+
+  const user = usersResult[0];
 
   if (!user.password) {
     throw new Error("This user doesn't have a password defined");

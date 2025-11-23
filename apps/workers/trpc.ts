@@ -1,6 +1,7 @@
 import { createCallerFactory } from "@karakeep/trpc";
 import { buildImpersonatingAuthedContext as buildAuthedContext } from "@karakeep/trpc/lib/impersonate";
-import { appRouter } from "@karakeep/trpc/routers/_app";
+// import { appRouter } from "@karakeep/trpc/routers/_app";
+import { appRouter } from "@karakeep/trpc/server";
 
 export const buildImpersonatingAuthedContext = buildAuthedContext;
 

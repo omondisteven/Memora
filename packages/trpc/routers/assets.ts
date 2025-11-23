@@ -22,7 +22,7 @@ export const ensureAssetOwnership = async (opts: {
   ctx: Context;
   assetId: string;
 }) => {
-  const asset = await opts.ctx.db.query.assets.findFirst({
+  const asset = await (opts.ctx.db.query as any).assets.findFirst({
     where: eq(bookmarks.id, opts.assetId),
   });
   if (!opts.ctx.user) {

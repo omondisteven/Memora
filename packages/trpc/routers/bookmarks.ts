@@ -1,3 +1,4 @@
+// packages\trpc\routers\bookmarks.ts
 import { experimental_trpcMiddleware, TRPCError } from "@trpc/server";
 import { and, eq, gt, inArray, lt, or } from "drizzle-orm";
 import invariant from "tiny-invariant";
@@ -28,6 +29,7 @@ import {
 import { SUPPORTED_BOOKMARK_ASSET_TYPES } from "@karakeep/shared/assetdb";
 import serverConfig from "@karakeep/shared/config";
 import { InferenceClientFactory } from "@karakeep/shared/inference";
+import logger from "@karakeep/shared/logger";
 import { buildSummaryPrompt } from "@karakeep/shared/prompts";
 import { EnqueueOptions } from "@karakeep/shared/queueing";
 import { FilterQuery, getSearchClient } from "@karakeep/shared/search";
@@ -52,6 +54,35 @@ import { getBookmarkIdsFromMatcher } from "../lib/search";
 import { BareBookmark, Bookmark } from "../models/bookmarks";
 import { ImportSession } from "../models/importSessions";
 import { ensureAssetOwnership } from "./assets";
+
+/**
+ * A safe wrapper for queue.enqueue() that prevents crashes in web scope.
+ * If queues are not available or throw errors, we log and continue.
+ */
+async function safeEnqueue<T>(
+  queue:
+    | { enqueue?: (payload: T, opts?: EnqueueOptions) => Promise<unknown> }
+    | undefined,
+  payload: T,
+  opts?: EnqueueOptions,
+) {
+  if (!queue || typeof queue.enqueue !== "function") {
+    logger.warn(`[safeEnqueue] Queue missing — skipped job`, {
+      payload,
+    });
+    return;
+  }
+
+  try {
+    return await queue.enqueue(payload, opts);
+  } catch (err) {
+    logger.error(`[safeEnqueue] Failed to enqueue job`, {
+      payload,
+      error: err,
+    });
+    return;
+  }
+}
 
 export const ensureBookmarkOwnership = experimental_trpcMiddleware<{
   ctx: AuthedContext;
@@ -284,36 +315,29 @@ export const bookmarksAppRouter = router({
       };
 
       switch (bookmark.content.type) {
-        case BookmarkTypes.LINK: {
-          // The crawling job triggers openai when it's done
-          await LinkCrawlerQueue.enqueue(
-            {
-              bookmarkId: bookmark.id,
-            },
+        case BookmarkTypes.LINK:
+          await safeEnqueue(
+            LinkCrawlerQueue,
+            { bookmarkId: bookmark.id },
             enqueueOpts,
           );
           break;
-        }
-        case BookmarkTypes.TEXT: {
-          await OpenAIQueue.enqueue(
-            {
-              bookmarkId: bookmark.id,
-              type: "tag",
-            },
+
+        case BookmarkTypes.TEXT:
+          await safeEnqueue(
+            OpenAIQueue,
+            { bookmarkId: bookmark.id, type: "tag" },
             enqueueOpts,
           );
           break;
-        }
-        case BookmarkTypes.ASSET: {
-          await AssetPreprocessingQueue.enqueue(
-            {
-              bookmarkId: bookmark.id,
-              fixMode: false,
-            },
+
+        case BookmarkTypes.ASSET:
+          await safeEnqueue(
+            AssetPreprocessingQueue,
+            { bookmarkId: bookmark.id, fixMode: false },
             enqueueOpts,
           );
           break;
-        }
       }
 
       await triggerRuleEngineOnEvent(
@@ -561,7 +585,7 @@ export const bookmarksAppRouter = router({
           crawlStatusCode: null,
         })
         .where(eq(bookmarkLinks.id, input.bookmarkId));
-      await LinkCrawlerQueue.enqueue({
+      await safeEnqueue(LinkCrawlerQueue, {
         bookmarkId: input.bookmarkId,
         archiveFullPage: input.archiveFullPage,
       });
@@ -712,17 +736,18 @@ export const bookmarksAppRouter = router({
           });
 
           if (namesToRemove.length > 0) {
-            (
-              await tx.query.bookmarkTags.findMany({
-                where: and(
+            // Use direct database query instead of query API
+            const tagsToRemove = await tx
+              .select({ id: bookmarkTags.id })
+              .from(bookmarkTags)
+              .where(
+                and(
                   eq(bookmarkTags.userId, ctx.user.id),
                   inArray(bookmarkTags.name, namesToRemove),
                 ),
-                columns: {
-                  id: true,
-                },
-              })
-            ).forEach((tag) => {
+              );
+
+            tagsToRemove.forEach((tag: { id: string }) => {
               idsToRemove.push(tag.id);
             });
           }
@@ -768,30 +793,54 @@ export const bookmarksAppRouter = router({
         // If there is nothing to add, the "or" statement will become useless and
         // the query below will simply select all the existing tags for this user and assign them to the bookmark
         invariant(toAddTagNames.length > 0 || toAddTagIds.length > 0);
-        const allIds = (
-          await tx.query.bookmarkTags.findMany({
-            where: and(
-              eq(bookmarkTags.userId, ctx.user.id),
-              or(
-                toAddTagIds.length > 0
-                  ? inArray(bookmarkTags.id, toAddTagIds)
-                  : undefined,
-                toAddTagNames.length > 0
-                  ? inArray(bookmarkTags.name, toAddTagNames)
-                  : undefined,
+
+        // Build separate queries for different conditions with explicit typing
+        let allTags: { id: string }[];
+        if (toAddTagIds.length > 0 && toAddTagNames.length > 0) {
+          allTags = await tx
+            .select({ id: bookmarkTags.id })
+            .from(bookmarkTags)
+            .where(
+              and(
+                eq(bookmarkTags.userId, ctx.user.id),
+                or(
+                  inArray(bookmarkTags.id, toAddTagIds),
+                  inArray(bookmarkTags.name, toAddTagNames),
+                ),
               ),
-            ),
-            columns: {
-              id: true,
-            },
-          })
-        ).map((t) => t.id);
+            );
+        } else if (toAddTagIds.length > 0) {
+          allTags = await tx
+            .select({ id: bookmarkTags.id })
+            .from(bookmarkTags)
+            .where(
+              and(
+                eq(bookmarkTags.userId, ctx.user.id),
+                inArray(bookmarkTags.id, toAddTagIds),
+              ),
+            );
+        } else if (toAddTagNames.length > 0) {
+          allTags = await tx
+            .select({ id: bookmarkTags.id })
+            .from(bookmarkTags)
+            .where(
+              and(
+                eq(bookmarkTags.userId, ctx.user.id),
+                inArray(bookmarkTags.name, toAddTagNames),
+              ),
+            );
+        } else {
+          // This should never happen due to the invariant above
+          allTags = [];
+        }
+
+        const allIds = allTags.map((tag: { id: string }) => tag.id);
 
         await tx
           .insert(tagsOnBookmarks)
           .values(
-            allIds.map((i) => ({
-              tagId: i,
+            allIds.map((id: string) => ({
+              tagId: id,
               bookmarkId: input.bookmarkId,
               attachedBy: "human" as const,
               userId: ctx.user.id,
@@ -809,13 +858,13 @@ export const bookmarksAppRouter = router({
           );
 
         await triggerRuleEngineOnEvent(input.bookmarkId, [
-          ...idsToRemove.map((t) => ({
+          ...idsToRemove.map((tagId: string) => ({
             type: "tagRemoved" as const,
-            tagId: t,
+            tagId,
           })),
-          ...allIds.map((t) => ({
+          ...allIds.map((tagId: string) => ({
             type: "tagAdded" as const,
-            tagId: t,
+            tagId,
           })),
         ]);
         await triggerSearchReindex(input.bookmarkId);
@@ -902,16 +951,20 @@ export const bookmarksAppRouter = router({
           message: "No inference client configured",
         });
       }
-      const bookmark = await ctx.db.query.bookmarkLinks.findFirst({
-        where: eq(bookmarkLinks.id, input.bookmarkId),
-      });
+      // Use direct database query instead of query API
+      const bookmarkResults = await ctx.db
+        .select()
+        .from(bookmarkLinks)
+        .where(eq(bookmarkLinks.id, input.bookmarkId))
+        .limit(1);
 
-      if (!bookmark) {
+      if (bookmarkResults.length === 0) {
         throw new TRPCError({
           code: "NOT_FOUND",
           message: "Bookmark not found or not a link",
         });
       }
+      const bookmark = bookmarkResults[0];
 
       const content = await Bookmark.getBookmarkPlainTextContent(
         bookmark,
@@ -919,22 +972,23 @@ export const bookmarksAppRouter = router({
       );
 
       const bookmarkDetails = `
-Title: ${bookmark.title ?? ""}
-Description: ${bookmark.description ?? ""}
-Content: ${content}
-Publisher: ${bookmark.publisher ?? ""}
-Author: ${bookmark.author ?? ""}
-`;
+        Title: ${bookmark.title ?? ""}
+        Description: ${bookmark.description ?? ""}
+        Content: ${content}
+        Publisher: ${bookmark.publisher ?? ""}
+        Author: ${bookmark.author ?? ""}
+        `;
 
-      const prompts = await ctx.db.query.customPrompts.findMany({
-        where: and(
-          eq(customPrompts.userId, ctx.user.id),
-          eq(customPrompts.appliesTo, "summary"),
-        ),
-        columns: {
-          text: true,
-        },
-      });
+      // Use direct database query instead of query API
+      const prompts = await ctx.db
+        .select({ text: customPrompts.text })
+        .from(customPrompts)
+        .where(
+          and(
+            eq(customPrompts.userId, ctx.user.id),
+            eq(customPrompts.appliesTo, "summary"),
+          ),
+        );
 
       const summaryPrompt = buildSummaryPrompt(
         serverConfig.inference.inferredTagLang,

@@ -2,7 +2,8 @@ import { trpcServer } from "@hono/trpc-server";
 import { Hono } from "hono";
 
 import { Context } from "@karakeep/trpc";
-import { appRouter } from "@karakeep/trpc/routers/_app";
+// import { appRouter } from "@karakeep/trpc/routers/_app";
+import { appRouter } from "@karakeep/trpc/server";
 
 const trpc = new Hono<{
   Variables: {

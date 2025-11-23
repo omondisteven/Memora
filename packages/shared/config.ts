@@ -1,6 +1,26 @@
+// packages/shared/config.ts
+import "dotenv/config";
+
 import crypto from "node:crypto";
+import { fileURLToPath } from "node:url";
 import path from "path";
 import { z } from "zod";
+
+// Add this helper function at the top of the file
+const resolveDataDir = (dir: string) => {
+  // If it's already an absolute path, return as is
+  if (path.isAbsolute(dir)) {
+    return dir;
+  }
+
+  // Get the current file's directory (packages/shared)
+  const __filename = fileURLToPath(import.meta.url);
+  const __dirname = path.dirname(__filename);
+
+  // Resolve relative to the project root (go up two levels from packages/shared)
+  const projectRoot = path.resolve(__dirname, "../..");
+  return path.resolve(projectRoot, dir);
+};
 
 const stringBool = (defaultValue: string) =>
   z
@@ -113,7 +133,7 @@ const allEnv = z.object({
   DEMO_MODE: stringBool("false"),
   DEMO_MODE_EMAIL: z.string().optional(),
   DEMO_MODE_PASSWORD: z.string().optional(),
-  DATA_DIR: z.string().default(""),
+  DATA_DIR: z.string().default("./packages/db"),
   ASSETS_DIR: z.string().optional(),
   MAX_ASSET_SIZE_MB: z.coerce.number().default(50),
   HTML_CONTENT_SIZE_INLINE_THRESHOLD_BYTES: z.coerce.number().default(5 * 1024),
@@ -206,6 +226,12 @@ const allEnv = z.object({
 });
 
 const serverConfigSchema = allEnv.transform((val, ctx) => {
+  // Resolve paths to absolute paths relative to project root
+  const resolvedDataDir = resolveDataDir(val.DATA_DIR);
+  const resolvedAssetsDir = val.ASSETS_DIR
+    ? resolveDataDir(val.ASSETS_DIR)
+    : path.join(resolvedDataDir, "assets");
+
   const obj = {
     port: val.PORT,
     workers: {
@@ -327,8 +353,8 @@ const serverConfigSchema = allEnv.transform((val, ctx) => {
           password: val.DEMO_MODE_PASSWORD,
         }
       : undefined,
-    dataDir: val.DATA_DIR,
-    assetsDir: val.ASSETS_DIR ?? path.join(val.DATA_DIR, "assets"),
+    dataDir: resolvedDataDir,
+    assetsDir: resolvedAssetsDir,
     maxAssetSizeMb: val.MAX_ASSET_SIZE_MB,
     serverVersion: val.SERVER_VERSION,
     disableNewReleaseCheck: val.DISABLE_NEW_RELEASE_CHECK,

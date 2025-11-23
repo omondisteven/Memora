@@ -1,3 +1,4 @@
+// packages\plugins\queue-restate\src\service.ts
 import * as restate from "@restatedev/restate-sdk";
 
 import type {
@@ -13,7 +14,7 @@ import { RestateSemaphore } from "./semaphore";
 
 export function buildRestateService<T, R>(
   queue: Queue<T>,
-  funcs: RunnerFuncs<T, R>,
+  funcs: RunnerFuncs<T, R>, // Change from void to R
   opts: RunnerOptions<T>,
   queueOpts: QueueOptions,
 ) {
@@ -65,7 +66,7 @@ export function buildRestateService<T, R>(
         let lastError: Error | undefined;
         for (let runNumber = 0; runNumber <= NUM_RETRIES; runNumber++) {
           await semaphore.acquire(priority);
-          const res = await runWorkerLogic(ctx, funcs, {
+          const res = await runWorkerLogic<T, R>(ctx, funcs, {
             id,
             data: payload,
             priority,

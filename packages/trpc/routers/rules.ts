@@ -48,7 +48,7 @@ const ensureTagListOwnership = experimental_trpcMiddleware<{
     if (tagIds.length == 0) {
       return;
     }
-    const userTags = await opts.ctx.db.query.bookmarkTags.findMany({
+    const userTags = await (opts.ctx.db.query as any).bookmarkTags.findMany({
       where: and(
         eq(bookmarkTags.userId, opts.ctx.user.id),
         inArray(bookmarkTags.id, tagIds),

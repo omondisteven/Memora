@@ -90,7 +90,9 @@ describe("Restate Queue Provider", () => {
           const jobData = job.data;
           switch (jobData.type) {
             case "val":
-              return jobData.val;
+              // Store the result in testState instead of returning it
+              testState.results.push(jobData.val);
+              return; // Explicitly return void
             case "err":
               throw new Error(jobData.err);
             case "stall":
@@ -107,11 +109,10 @@ describe("Restate Queue Provider", () => {
             testState.errors.push(jobData.err);
           }
         },
-        onComplete: async (_j, res) => {
+        onComplete: async (_j, _res) => {
           testState.inFlight--;
-          if (res) {
-            testState.results.push(res);
-          }
+          // The result is now handled in the run method, so we don't need to process it here
+          // Since run returns void, res will always be void/undefined
         },
       },
       {

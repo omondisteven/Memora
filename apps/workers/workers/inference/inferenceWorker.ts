@@ -1,3 +1,4 @@
+// apps\workers\workers\inference\inferenceWorker.ts
 import { eq } from "drizzle-orm";
 import { workerStatsCounter } from "metrics";
 

@@ -1,0 +1,94 @@
+diff --git a/packages/plugins/queue-liteque/src/index.ts b/packages/plugins/queue-liteque/src/index.ts
+index 1111111..9999999 100644
+--- a/packages/plugins/queue-liteque/src/index.ts
++++ b/packages/plugins/queue-liteque/src/index.ts
+@@ -1,6 +1,8 @@
+ import fs from "node:fs";
+ import path from "node:path";
+ import {
++  DequeuedJob,
+   buildDBClient,
+   SqliteQueue as LQ,
+   Runner as LQRunner,
+@@ -17,6 +19,7 @@ import type {
+   Queue,
+   QueueClient,
+   QueueOptions,
++  DequeuedJobError,
+   Runner,
+   RunnerFuncs,
+   RunnerOptions,
+@@ -33,6 +36,44 @@ function findRepoRoot(startDir = process.cwd()) {
+   }
+ }
+ 
++/**
++ * Resolve database path for monorepo setups.
++ * Ensures crashes don’t happen when serverConfig.dataDir is relative.
++ */
++function resolveQueueDBPath() {
++  const repoRoot = findRepoRoot();
++  const dataDir = serverConfig.dataDir || "packages/db";
++  return path.resolve(repoRoot, dataDir, "queue.db");
++}
++
+@@ -55,11 +38,15 @@ class LitequeQueueClient implements QueueClient {
+-  private db = buildDBClient(path.join(serverConfig.dataDir, "queue.db"), {
++  private db;
++
++  constructor() {
++    const resolved = resolveQueueDBPath();
++    this.db = buildDBClient(resolved, {
+       walEnabled: serverConfig.database.walMode,
+     });
++
++    migrateDB(this.db);
+   }
+-
+-  constructor() {}
+   async prepare() {}
+   async start() {}
+@@ -138,41 +125,97 @@ class LitequeQueueClient implements QueueClient {
+-    const handler: any = {
+-      run: async (job: DequeuedJob<T>) => funcs.run(job),
+-      onError: funcs.onError
+-        ? async (job: DequeuedJob<T>) => funcs.onError!(job)
+-        : undefined,
+-      onComplete: funcs.onComplete
+-        ? async (job: DequeuedJob<T>, result: R) => funcs.onComplete!(job, result)
+-        : undefined,
+-    };
++    /**
++     * Liteque jobs look like:
++     * { id: string; payload: T; error?: Error; numRetriesLeft?: number }
++     *
++     * KaraKeep expects:
++     * run(job: DequeuedJob<T>)
++     * onError(job: DequeuedJobError<T>)
++     * onComplete(job: DequeuedJob<T>, result: R)
++     */
++
++    const handler = {
++      async run(job: any) {
++        return funcs.run(job as DequeuedJob<T>);
++      },
++
++      async onError(job: any) {
++        if (!funcs.onError) return;
++
++        const errJob: DequeuedJobError<T> = {
++          id: job.id,
++          payload: job.payload,
++          attempts: job.attempts,
++          error: job.error || new Error("Unknown error"),
++          numRetriesLeft: job.numRetriesLeft ?? 0,
++        };
++
++        return funcs.onError(errJob);
++      },
++
++      async onComplete(job: any, result: R) {
++        if (!funcs.onComplete) return;
++        return funcs.onComplete(job as DequeuedJob<T>, result);
++      },
++    } as any;

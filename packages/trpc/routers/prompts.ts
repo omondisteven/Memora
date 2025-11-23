@@ -15,7 +15,7 @@ export const ensurePromptOwnership = experimental_trpcMiddleware<{
   ctx: Context;
   input: { promptId: string };
 }>().create(async (opts) => {
-  const prompt = await opts.ctx.db.query.customPrompts.findFirst({
+  const prompt = await (opts.ctx.db.query as any).customPrompts.findFirst({
     where: eq(customPrompts.id, opts.input.promptId),
     columns: {
       userId: true,
@@ -86,7 +86,7 @@ export const promptsAppRouter = router({
   list: authedProcedure
     .output(z.array(zPromptSchema))
     .query(async ({ ctx }) => {
-      const prompts = await ctx.db.query.customPrompts.findMany({
+      const prompts = await (ctx.db.query as any).customPrompts.findMany({
         where: eq(customPrompts.userId, ctx.user.id),
       });
       return prompts;

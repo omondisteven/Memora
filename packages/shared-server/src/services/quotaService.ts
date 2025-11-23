@@ -17,13 +17,31 @@ export class StorageQuotaError extends Error {
   }
 }
 
-// TODO: Change the API of this class to either return a boolean
-// or throw an exception on lack of quota because now, it's inconsistent.
+// Helper function to safely access users query
+function getUsersQuery(db: DB | KarakeepDBTransaction) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const dbWithQuery = db as any;
+
+  if (!dbWithQuery.query?.users) {
+    throw new Error("Database query interface does not have 'users' table");
+  }
+
+  return dbWithQuery.query.users as {
+    findFirst: (args: {
+      where: unknown;
+      columns: { bookmarkQuota?: boolean; storageQuota?: boolean };
+    }) => Promise<{
+      bookmarkQuota?: number | null;
+      storageQuota?: number | null;
+    } | null>;
+  };
+}
+
 export class QuotaService {
-  // TODO: Use quota approval tokens for bookmark creation when
-  // bookmark creation logic is in the model.
   static async canCreateBookmark(db: DB, userId: string) {
-    const user = await db.query.users.findFirst({
+    const usersQuery = getUsersQuery(db);
+
+    const user = await usersQuery.findFirst({
       where: eq(users.id, userId),
       columns: {
         bookmarkQuota: true,
@@ -36,7 +54,7 @@ export class QuotaService {
         .from(bookmarks)
         .where(eq(bookmarks.userId, userId));
 
-      if (currentBookmarkCount[0].count >= user.bookmarkQuota) {
+      if (currentBookmarkCount[0]!.count >= user.bookmarkQuota) {
         return {
           result: false,
           error: `Bookmark quota exceeded. You can only have ${user.bookmarkQuota} bookmarks.`,
@@ -53,7 +71,9 @@ export class QuotaService {
     userId: string,
     requestedSize: number,
   ): Promise<QuotaApproved> {
-    const user = await db.query.users.findFirst({
+    const usersQuery = getUsersQuery(db);
+
+    const user = await usersQuery.findFirst({
       where: eq(users.id, userId),
       columns: {
         storageQuota: true,
@@ -88,6 +108,7 @@ export class QuotaService {
       .from(assets)
       .where(eq(assets.userId, userId));
 
-    return Number(currentUsageResult[0]?.totalSize ?? 0);
+    const totalSize = currentUsageResult[0]?.totalSize;
+    return totalSize ? Number(totalSize) : 0;
   }
 }

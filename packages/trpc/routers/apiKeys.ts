@@ -45,7 +45,7 @@ export const apiKeysAppRouter = router({
     .output(zApiKeySchema)
     .mutation(async ({ input, ctx }) => {
       // Find the existing API key to get its name
-      const existingKey = await ctx.db.query.apiKeys.findFirst({
+      const existingKey = await (ctx.db.query as any).apiKeys.findFirst({
         where: and(eq(apiKeys.id, input.id), eq(apiKeys.userId, ctx.user.id)),
       });
 
@@ -88,7 +88,7 @@ export const apiKeysAppRouter = router({
       }),
     )
     .query(async ({ ctx }) => {
-      const resp = await ctx.db.query.apiKeys.findMany({
+      const resp = await (ctx.db.query as any).apiKeys.findMany({
         where: eq(apiKeys.userId, ctx.user.id),
         columns: {
           id: true,

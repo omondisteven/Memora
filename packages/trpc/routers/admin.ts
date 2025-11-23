@@ -206,7 +206,7 @@ export const adminAppRouter = router({
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      const bookmarkIds = await ctx.db.query.bookmarkLinks.findMany({
+      const bookmarkIds = await (ctx.db.query as any).bookmarkLinks.findMany({
         columns: {
           id: true,
         },
@@ -227,7 +227,7 @@ export const adminAppRouter = router({
   reindexAllBookmarks: adminProcedure.mutation(async ({ ctx }) => {
     const searchIdx = await getSearchClient();
     await searchIdx?.clearIndex();
-    const bookmarkIds = await ctx.db.query.bookmarks.findMany({
+    const bookmarkIds = await (ctx.db.query as any).bookmarks.findMany({
       columns: {
         id: true,
       },
@@ -236,7 +236,7 @@ export const adminAppRouter = router({
     await Promise.all(bookmarkIds.map((b) => triggerSearchReindex(b.id)));
   }),
   reprocessAssetsFixMode: adminProcedure.mutation(async ({ ctx }) => {
-    const bookmarkIds = await ctx.db.query.bookmarkAssets.findMany({
+    const bookmarkIds = await (ctx.db.query as any).bookmarkAssets.findMany({
       columns: {
         id: true,
       },
@@ -259,7 +259,7 @@ export const adminAppRouter = router({
       }),
     )
     .mutation(async ({ input, ctx }) => {
-      const bookmarkIds = await ctx.db.query.bookmarks.findMany({
+      const bookmarkIds = await (ctx.db.query as any).bookmarks.findMany({
         columns: {
           id: true,
         },

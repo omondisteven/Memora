@@ -2,7 +2,8 @@ import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
 import { ZodError } from "zod";
 
-import type { db } from "@karakeep/db";
+import type { DB } from "@karakeep/db"; // Remove 'db' import
+
 import serverConfig from "@karakeep/shared/config";
 
 import { createRateLimitMiddleware } from "./lib/rateLimit";
@@ -21,7 +22,7 @@ interface User {
 
 export interface Context {
   user: User | null;
-  db: typeof db;
+  db: DB; // Use the properly typed DB type
   req: {
     ip: string | null;
   };
@@ -29,7 +30,7 @@ export interface Context {
 
 export interface AuthedContext {
   user: User;
-  db: typeof db;
+  db: DB; // Use the properly typed DB type
   req: {
     ip: string | null;
   };

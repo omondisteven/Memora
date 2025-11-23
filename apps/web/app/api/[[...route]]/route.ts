@@ -1,3 +1,4 @@
+// apps\web\app\api\[[...route]]\route.ts
 import { createContextFromRequest } from "@/server/api/client";
 import { Hono } from "hono";
 import { createMiddleware } from "hono/factory";

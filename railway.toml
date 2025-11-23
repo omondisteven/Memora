@@ -1,0 +1,30 @@
+# ==================================================================
+# Global project settings
+# ==================================================================
+[build]
+builder = "dockerfile"
+
+# ==================================================================
+# WEB SERVICE
+# ==================================================================
+[service.web]
+name = "karakeep-web"
+dockerfile = "./docker/Dockerfile"
+docker_build_target = "web"
+restart_policy_type = "ON_FAILURE"
+
+[service.web.env]
+PORT = "3000"
+NODE_ENV = "production"
+
+# ==================================================================
+# WORKERS SERVICE
+# ==================================================================
+[service.workers]
+name = "karakeep-workers"
+dockerfile = "./docker/Dockerfile"
+docker_build_target = "workers"
+restart_policy_type = "ON_FAILURE"
+
+[service.workers.env]
+NODE_ENV = "production"

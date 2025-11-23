@@ -150,10 +150,10 @@ const config: Config = {
       copyright: `Copyright © ${new Date().getFullYear()} Karakeep App. Built with Docusaurus.`,
     },
     algolia: {
-      appId: 'V93C1M14G6',
+      appId: "V93C1M14G6",
       // Public API key: it is safe to commit it
-      apiKey: '0eb8853d9740822fb9d21620d5515f35',
-      indexName: 'karakeep',
+      apiKey: "0eb8853d9740822fb9d21620d5515f35",
+      indexName: "karakeep",
       contextualSearch: true,
       insights: true,
     },

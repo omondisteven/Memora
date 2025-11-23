@@ -1,3 +1,4 @@
+// packages\db\schema.ts
 import type { AdapterAccount } from "@auth/core/adapters";
 import { createId } from "@paralleldrive/cuid2";
 import { relations } from "drizzle-orm";
@@ -936,3 +937,36 @@ export const importSessionBookmarksRelations = relations(
     }),
   }),
 );
+
+// Aggregate schema export for TRPC + Drizzle clients
+export const schema = {
+  users,
+  accounts,
+  sessions,
+  verificationTokens,
+  passwordResetTokens,
+  apiKeys,
+  bookmarks,
+  bookmarkLinks,
+  assets,
+  highlights,
+  bookmarkTexts,
+  bookmarkAssets,
+  bookmarkTags,
+  tagsOnBookmarks,
+  bookmarkLists,
+  bookmarksInLists,
+  listCollaborators,
+  customPrompts,
+  rssFeedsTable,
+  webhooksTable,
+  rssFeedImportsTable,
+  config,
+  ruleEngineRulesTable,
+  ruleEngineActionsTable,
+  invites,
+  subscriptions,
+  importSessions,
+  importSessionBookmarks,
+};
+

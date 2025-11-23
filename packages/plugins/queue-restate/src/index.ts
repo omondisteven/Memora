@@ -1,3 +1,4 @@
+// packages\plugins\queue-restate\src\index.ts
 import * as restate from "@restatedev/restate-sdk";
 import * as restateClient from "@restatedev/restate-sdk-clients";
 
@@ -164,7 +165,7 @@ class RestateQueueClient implements QueueClient {
 
   createRunner<T, R = void>(
     queue: Queue<T>,
-    funcs: RunnerFuncs<T, R>,
+    funcs: RunnerFuncs<T, R>, // Use R instead of void
     opts: RunnerOptions<T>,
   ): Runner<T> {
     const name = queue.name();
@@ -173,7 +174,7 @@ class RestateQueueClient implements QueueClient {
       throw new Error(`Queue ${name} already exists`);
     }
     const svc = new RestateRunnerWrapper<T>(
-      buildRestateService(queue, funcs, opts, queue.opts),
+      buildRestateService<T, R>(queue, funcs, opts, queue.opts),
     );
     this.services.set(name, svc);
     return svc;

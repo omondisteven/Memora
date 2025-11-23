@@ -27,10 +27,12 @@
   },
   "devDependencies": {
     "@karakeep/prettier-config": "workspace:^0.1.0",
+    "@tailwindcss/typography": "^0.5.10",
     "@types/node": "^22",
     "oxlint": "^1.22.0",
     "prettier": "^3.4.2",
     "sherif": "^1.6.1",
+    "tailwindcss-animate": "^1.0.7",
     "turbo": "^2.5.5"
   },
   "prettier": "@karakeep/prettier-config",

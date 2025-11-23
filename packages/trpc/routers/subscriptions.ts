@@ -54,7 +54,7 @@ async function syncStripeDataToDatabase(customerId: string, db: Context["db"]) {
     throw new Error("Stripe is not configured");
   }
 
-  const existingSubscription = await db.query.subscriptions.findFirst({
+  const subscription = await (ctx.db.query as any).subscriptions.findFirst({
     where: eq(subscriptions.stripeCustomerId, customerId),
   });
 
@@ -182,7 +182,7 @@ async function processEvent(event: Stripe.Event, db: Context["db"]) {
 
 export const subscriptionsRouter = router({
   getSubscriptionStatus: authedProcedure.query(async ({ ctx }) => {
-    const subscription = await ctx.db.query.subscriptions.findFirst({
+    const subscription = await (ctx.db.query as any).subscriptions.findFirst({
       where: eq(subscriptions.userId, ctx.user.id),
     });
 
@@ -230,7 +230,7 @@ export const subscriptionsRouter = router({
   createCheckoutSession: authedProcedure.mutation(async ({ ctx }) => {
     const { stripe, priceId } = requireStripeConfig();
 
-    const user = await ctx.db.query.users.findFirst({
+    const user = await (ctx.db.query as any).users.findFirst({
       where: eq(users.id, ctx.user.id),
       columns: {
         email: true,
@@ -312,7 +312,7 @@ export const subscriptionsRouter = router({
   }),
 
   syncWithStripe: authedProcedure.mutation(async ({ ctx }) => {
-    const subscription = await ctx.db.query.subscriptions.findFirst({
+    const subscription = await (ctx.db.query as any).subscriptions.findFirst({
       where: eq(subscriptions.userId, ctx.user.id),
     });
 
@@ -328,7 +328,7 @@ export const subscriptionsRouter = router({
   createPortalSession: authedProcedure.mutation(async ({ ctx }) => {
     const { stripe } = requireStripeConfig();
 
-    const subscription = await ctx.db.query.subscriptions.findFirst({
+    const subscription = await (ctx.db.query as any).subscriptions.findFirst({
       where: eq(subscriptions.userId, ctx.user.id),
     });
 
@@ -350,7 +350,7 @@ export const subscriptionsRouter = router({
   }),
 
   getQuotaUsage: authedProcedure.query(async ({ ctx }) => {
-    const user = await ctx.db.query.users.findFirst({
+    const user = await (ctx.db.query as any).users.findFirst({
       where: eq(users.id, ctx.user.id),
       columns: {
         bookmarkQuota: true,

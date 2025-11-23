@@ -1,0 +1,32 @@
+FROM node:22-bullseye AS builder
+
+WORKDIR /app
+
+RUN apt-get update && \
+    apt-get install -y python3 g++ make && \
+    rm -rf /var/lib/apt/lists/*
+
+RUN corepack enable && corepack prepare pnpm@9.0.0 --activate
+
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY packages/db/package.json packages/db/
+COPY apps/worker/package.json apps/worker/
+
+RUN pnpm install --frozen-lockfile
+
+COPY . .
+
+RUN pnpm --filter @karakeep/db generate
+RUN pnpm --filter worker build
+
+
+FROM node:22-slim AS runner
+WORKDIR /app
+
+ENV NODE_ENV=production
+
+COPY --from=builder /app/apps/worker/dist apps/worker/dist
+COPY --from=builder /app/node_modules node_modules
+COPY --from=builder /app/package.json package.json
+
+CMD ["node", "apps/worker/dist/index.js"]

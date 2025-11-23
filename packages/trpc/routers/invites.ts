@@ -23,7 +23,7 @@ export const invitesAppRouter = router({
       }),
     )
     .mutation(async ({ input, ctx }) => {
-      const existingUser = await ctx.db.query.users.findFirst({
+      const existingUser = await (ctx.db.query as any).users.findFirst({
         where: eq(users.email, input.email),
       });
 
@@ -34,7 +34,7 @@ export const invitesAppRouter = router({
         });
       }
 
-      const existingInvite = await ctx.db.query.invites.findFirst({
+      const existingInvite = await (ctx.db.query as any).invites.findFirst({
         where: eq(invites.email, input.email),
       });
 
@@ -92,7 +92,7 @@ export const invitesAppRouter = router({
       }),
     )
     .query(async ({ ctx }) => {
-      const dbInvites = await ctx.db.query.invites.findMany({
+      const dbInvites = await (ctx.db.query as any).invites.findMany({
         with: {
           invitedBy: {
             columns: {
@@ -130,7 +130,7 @@ export const invitesAppRouter = router({
       }),
     )
     .query(async ({ input, ctx }) => {
-      const invite = await ctx.db.query.invites.findFirst({
+      const invite = await (ctx.db.query as any).invites.findFirst({
         where: eq(invites.token, input.token),
       });
 
@@ -163,7 +163,7 @@ export const invitesAppRouter = router({
       }),
     )
     .mutation(async ({ input, ctx }) => {
-      const invite = await ctx.db.query.invites.findFirst({
+      const invite = await (ctx.db.query as any).invites.findFirst({
         where: eq(invites.token, input.token),
       });
 
@@ -174,7 +174,7 @@ export const invitesAppRouter = router({
         });
       }
 
-      const existingUser = await ctx.db.query.users.findFirst({
+      const existingUser = await (ctx.db.query as any).users.findFirst({
         where: eq(users.email, invite.email),
       });
 
@@ -212,7 +212,7 @@ export const invitesAppRouter = router({
       }),
     )
     .mutation(async ({ input, ctx }) => {
-      const invite = await ctx.db.query.invites.findFirst({
+      const invite = await (ctx.db.query as any).invites.findFirst({
         where: eq(invites.id, input.inviteId),
       });
 
@@ -236,7 +236,7 @@ export const invitesAppRouter = router({
       }),
     )
     .mutation(async ({ input, ctx }) => {
-      const invite = await ctx.db.query.invites.findFirst({
+      const invite = await (ctx.db.query as any).invites.findFirst({
         where: eq(invites.id, input.inviteId),
       });
 

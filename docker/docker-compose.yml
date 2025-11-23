@@ -1,3 +1,4 @@
+# docker\docker-compose.yml
 services:
   web:
     image: ghcr.io/karakeep-app/karakeep:${KARAKEEP_VERSION:-release}

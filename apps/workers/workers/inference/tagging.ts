@@ -1,3 +1,4 @@
+// apps\workers\workers\inference\tagging.ts
 import { and, Column, eq, inArray, sql } from "drizzle-orm";
 import { buildImpersonatingTRPCClient } from "trpc";
 import { z } from "zod";

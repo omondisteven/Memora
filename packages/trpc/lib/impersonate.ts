@@ -8,7 +8,7 @@ import { AuthedContext } from "..";
 export async function buildImpersonatingAuthedContext(
   userId: string,
 ): Promise<AuthedContext> {
-  const user = await db.query.users.findFirst({
+  const user = await (db.query as any).users.findFirst({
     where: eq(users.id, userId),
   });
   if (!user) {

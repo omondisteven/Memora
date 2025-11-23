@@ -1,3 +1,4 @@
+// apps\workers\workers\crawlerWorker.ts
 import * as dns from "dns";
 import { promises as fs } from "fs";
 import * as fsSync from "fs";
@@ -40,7 +41,7 @@ import { getBookmarkDetails, updateAsset } from "workerUtils";
 import { z } from "zod";
 
 import type { ZCrawlLinkRequest } from "@karakeep/shared-server";
-import { db } from "@karakeep/db";
+import { DB, db, KarakeepDBTransaction } from "@karakeep/db";
 import {
   assets,
   AssetTypes,
@@ -83,6 +84,21 @@ import { BookmarkTypes } from "@karakeep/shared/types/bookmarks";
 
 import metascraperReddit from "../metascraper-plugins/metascraper-reddit";
 
+function getUsersQuery(db: DB) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const dbWithQuery = db as any;
+
+  if (!dbWithQuery.query?.users) {
+    throw new Error("Database query interface does not have 'users' table");
+  }
+
+  return dbWithQuery.query.users as {
+    findFirst: (args: {
+      where: unknown;
+      columns: { browserCrawlingEnabled?: boolean };
+    }) => Promise<{ browserCrawlingEnabled?: boolean | null } | null>;
+  };
+}
 function abortPromise(signal: AbortSignal): Promise<never> {
   if (signal.aborted) {
     const p = Promise.reject(signal.reason ?? new Error("AbortError"));
@@ -171,9 +187,7 @@ const cookieSchema = z.object({
 
 const cookiesSchema = z.array(cookieSchema);
 
-interface CrawlerRunResult {
-  status: "completed" | "rescheduled";
-}
+// REMOVED: The CrawlerRunResult interface was declared but never used
 
 function getPlaywrightProxyConfig(): BrowserContextOptions["proxy"] {
   const { proxy } = serverConfig;
@@ -303,20 +317,11 @@ export class CrawlerWorker {
     }
 
     logger.info("Starting crawler worker ...");
-    const worker = (await getQueueClient())!.createRunner<
-      ZCrawlLinkRequest,
-      CrawlerRunResult
-    >(
+    const worker = (await getQueueClient())!.createRunner<ZCrawlLinkRequest>(
       LinkCrawlerQueue,
       {
         run: runCrawler,
-        onComplete: async (job, result) => {
-          if (result.status === "rescheduled") {
-            logger.info(
-              `[Crawler][${job.id}] Rescheduled due to domain rate limiting`,
-            );
-            return;
-          }
+        onComplete: async (job) => {
           workerStatsCounter.labels("crawler", "completed").inc();
           const jobId = job.id;
           logger.info(`[Crawler][${jobId}] Completed successfully`);
@@ -325,6 +330,7 @@ export class CrawlerWorker {
             await changeBookmarkStatus(bookmarkId, "success");
           }
         },
+
         onError: async (job) => {
           workerStatsCounter.labels("crawler", "failed").inc();
           if (job.numRetriesLeft == 0) {
@@ -424,10 +430,12 @@ async function crawlPage(
   url: string;
 }> {
   // Check user's browser crawling setting
-  const userData = await db.query.users.findFirst({
+  const usersQuery = getUsersQuery(db);
+  const userData = await usersQuery.findFirst({
     where: eq(users.id, userId),
     columns: { browserCrawlingEnabled: true },
   });
+
   if (!userData) {
     logger.error(`[Crawler][${jobId}] User ${userId} not found`);
     throw new Error(`User ${userId} not found`);
@@ -938,6 +946,14 @@ async function getContentType(
  * @param jobId the id of the job for logging
  * @param bookmarkId the id of the bookmark
  */
+/**
+ * Downloads the asset from the URL and transforms the linkBookmark to an assetBookmark
+ * @param url the url the user provided
+ * @param assetType the type of the asset we're downloading
+ * @param userId the id of the user
+ * @param jobId the id of the job for logging
+ * @param bookmarkId the id of the bookmark
+ */
 async function handleAsAssetBookmark(
   url: string,
   assetType: "image" | "pdf",
@@ -969,7 +985,7 @@ async function handleAsAssetBookmark(
         size: downloaded.size,
         fileName,
       },
-      trx,
+      trx as KarakeepDBTransaction, // Add type assertion here
     );
     await trx.insert(bookmarkAssets).values({
       id: bookmarkId,
@@ -1167,6 +1183,7 @@ async function crawlAndParseUrl(
       ? (readableContent?.content ?? null)
       : null;
   readableContent = null;
+
   await db.transaction(async (txn) => {
     await txn
       .update(bookmarkLinks)
@@ -1202,12 +1219,16 @@ async function crawlAndParseUrl(
           size: screenshotAssetInfo.size,
           fileName: screenshotAssetInfo.fileName,
         },
-        txn,
+        txn as KarakeepDBTransaction, // Type assertion added
       );
       assetDeletionTasks.push(silentDeleteAsset(userId, oldScreenshotAssetId));
     }
     if (imageAssetInfo) {
-      await updateAsset(oldImageAssetId, imageAssetInfo, txn);
+      await updateAsset(
+        oldImageAssetId,
+        imageAssetInfo,
+        txn as KarakeepDBTransaction, // Type assertion added
+      );
       assetDeletionTasks.push(silentDeleteAsset(userId, oldImageAssetId));
     }
     if (htmlContentAssetInfo.result === "stored") {
@@ -1222,7 +1243,7 @@ async function crawlAndParseUrl(
           size: htmlContentAssetInfo.size,
           fileName: null,
         },
-        txn,
+        txn as KarakeepDBTransaction, // Type assertion added
       );
       assetDeletionTasks.push(silentDeleteAsset(userId, oldContentAssetId));
     } else if (oldContentAssetId) {
@@ -1267,7 +1288,7 @@ async function crawlAndParseUrl(
               size,
               fileName: null,
             },
-            txn,
+            txn as KarakeepDBTransaction, // Type assertion added
           );
         });
         if (oldFullPageArchiveAssetId) {
@@ -1326,9 +1347,7 @@ async function checkDomainRateLimit(
   return true;
 }
 
-async function runCrawler(
-  job: DequeuedJob<ZCrawlLinkRequest>,
-): Promise<CrawlerRunResult> {
+async function runCrawler(job: DequeuedJob<ZCrawlLinkRequest>): Promise<void> {
   const jobId = `${job.id}:${job.runNumber}`;
 
   const request = zCrawlLinkRequestSchema.safeParse(job.data);
@@ -1336,7 +1355,7 @@ async function runCrawler(
     logger.error(
       `[Crawler][${jobId}] Got malformed job request: ${request.error.toString()}`,
     );
-    return { status: "completed" };
+    return; // ❗ return NOTHING
   }
 
   const { bookmarkId, archiveFullPage } = request.data;
@@ -1358,7 +1377,7 @@ async function runCrawler(
   );
 
   if (!shouldContinue) {
-    return { status: "rescheduled" };
+    return; // ❗ return NOTHING
   }
 
   logger.info(
@@ -1451,5 +1470,5 @@ async function runCrawler(
     // Do the archival as a separate last step as it has the potential for failure
     await archivalLogic();
   }
-  return { status: "completed" };
+  return; // ❗ return NOTHING
 }

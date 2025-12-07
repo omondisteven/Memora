@@ -26,7 +26,7 @@ export function ListAdditionAlert({
     const timer = setTimeout(() => {
       setIsVisible(false);
       setTimeout(onDismiss, 300); // Wait for fade-out animation
-    }, 8000);
+    }, 10000);
 
     return () => clearTimeout(timer);
   }, [onDismiss]);

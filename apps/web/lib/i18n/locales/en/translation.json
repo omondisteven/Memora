@@ -609,6 +609,8 @@
     }
   },
   "editor": {
+    "bookmark_saved": "Bookmark saved!",
+    "ai_processing": "AI is analyzing content...",
     "quickly_focus": "You can quickly focus on this field by pressing ⌘ + E",
     "multiple_urls_dialog_title": "Importing URLs as separate Bookmarks?",
     "multiple_urls_dialog_desc": "The input contains multiple URLs on separate lines. Do you want to import them as separate bookmarks?",

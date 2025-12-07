@@ -26,6 +26,8 @@ import logger from "@karakeep/shared/logger";
 import { buildImagePrompt, buildTextPrompt } from "@karakeep/shared/prompts";
 import { DequeuedJob, EnqueueOptions } from "@karakeep/shared/queueing";
 import { Bookmark } from "@karakeep/trpc/models/bookmarks";
+import { bookmarkLists, bookmarksInLists } from "@karakeep/db/schema";
+
 
 const openAIResponseSchema = z.object({
   tags: z.array(z.string()),
@@ -313,13 +315,61 @@ async function connectTags(
   bookmarkId: string,
   inferredTags: string[],
   userId: string,
-) {
+): Promise<{ 
+  addedToListIds: string[], 
+  matchingLists: Array<{listId: string, listName: string, matchedTag: string}> 
+}> {
   if (inferredTags.length == 0) {
-    return;
+    return { addedToListIds: [], matchingLists: [] };
   }
 
+  // Helper function to find lists by similar tag names
+  async function findListsBySimilarTagNames(
+    userId: string, 
+    tagNames: string[]
+  ): Promise<{listId: string, listName: string, matchedTag: string}[]> {
+    if (tagNames.length === 0) {
+      return [];
+    }
+
+    const allLists = await db.query.bookmarkLists.findMany({
+      where: eq(bookmarkLists.userId, userId),
+      columns: {
+        id: true,
+        name: true,
+      },
+    });
+
+    const results: {listId: string, listName: string, matchedTag: string}[] = [];
+    
+    // For each list, check if it matches any tag
+    for (const list of allLists) {
+      const listNameLower = list.name.toLowerCase();
+      
+      // Find which tag(s) match this list
+      for (const tag of tagNames) {
+        const tagLower = tag.toLowerCase();
+        
+        // Check for substring matches (list name contains tag or vice versa)
+        if (listNameLower.includes(tagLower) || tagLower.includes(listNameLower)) {
+          results.push({
+            listId: list.id,
+            listName: list.name,
+            matchedTag: tag
+          });
+          break; // Only match once per list
+        }
+      }
+    }
+    
+    return results;
+  }
+
+  // Find matching lists before starting transaction
+  const matchingLists = await findListsBySimilarTagNames(userId, inferredTags);
+  
   await db.transaction(async (tx) => {
-    // Attempt to match exiting tags with the new ones
+    // Attempt to match existing tags with the new ones
     const { matchedTagIds, notFoundTagNames } = await (async () => {
       const { normalizeTag, sql: normalizedTagSql } = tagNormalizer(
         bookmarkTags.name,
@@ -382,7 +432,7 @@ async function connectTags(
 
     const allTagIds = new Set([...matchedTagIds, ...newTagIds]);
 
-    // Attach new ones
+    // Attach new tags
     const attachedTags = await tx
       .insert(tagsOnBookmarks)
       .values(
@@ -395,6 +445,18 @@ async function connectTags(
       .onConflictDoNothing()
       .returning();
 
+    // Add bookmark to matching lists (if any)
+    if (matchingLists.length > 0) {
+      await tx.insert(bookmarksInLists).values(
+        matchingLists.map(list => ({
+          bookmarkId,
+          listId: list.listId,
+          addedAt: new Date(),
+        }))
+      ).onConflictDoNothing();
+    }
+
+    // Trigger rule engine for tag changes
     await triggerRuleEngineOnEvent(bookmarkId, [
       ...detachedTags.map((t) => ({
         type: "tagRemoved" as const,
@@ -406,6 +468,11 @@ async function connectTags(
       })),
     ]);
   });
+
+  return { 
+    addedToListIds: matchingLists.map(list => list.listId),
+    matchingLists
+  };
 }
 
 async function fetchBookmark(linkId: string) {
@@ -456,16 +523,156 @@ export async function runTagging(
     return;
   }
 
-  await connectTags(bookmarkId, tags, bookmark.userId);
+  // Get result which now includes list additions
+  const { addedToListIds, matchingLists } = await connectTags(bookmarkId, tags, bookmark.userId);
+
+  // Log about lists if any were matched
+  if (matchingLists && matchingLists.length > 0) {
+    const listNames = matchingLists.map(l => l.listName).join(', ');
+    const matchedTags = matchingLists.map(l => `"${l.matchedTag}"`).join(', ');
+    
+    logger.info(
+      `[inference][${jobId}] Bookmark "${bookmark.id}" automatically added to ${matchingLists.length} list(s): ${listNames}. Matched tags: ${matchedTags}`,
+    );
+    
+    // Store the list addition information for the frontend
+    // This could be stored in a temporary cache or returned via API
+    await triggerWebhook(bookmarkId, "added_to_lists", {
+      bookmarkId,
+      bookmarkTitle: bookmark.title || bookmark.link?.title || "Untitled Bookmark",
+      lists: matchingLists,
+      matchedTags: tags,
+      timestamp: new Date().toISOString()
+    }, { priority: job.priority });
+  }
 
   // Propagate priority to child jobs
   const enqueueOpts: EnqueueOptions = {
     priority: job.priority,
   };
 
-  // Trigger a webhook
+  // Trigger a webhook for AI tagging
   await triggerWebhook(bookmarkId, "ai tagged", undefined, enqueueOpts);
 
   // Update the search index
   await triggerSearchReindex(bookmarkId, enqueueOpts);
+}
+
+// Add this function in tagging.ts after the other helper functions
+async function findListsBySimilarTagNames(
+  userId: string, 
+  tagNames: string[]
+): Promise<{listId: string, listName: string, matchedTag: string}[]> {
+  if (tagNames.length === 0) {
+    return [];
+  }
+
+  // First, get all user's lists
+  const allLists = await db.query.bookmarkLists.findMany({
+    where: eq(bookmarkLists.userId, userId),
+    columns: {
+      id: true,
+      name: true,
+    },
+  });
+
+  const results: {listId: string, listName: string, matchedTag: string}[] = [];
+  
+  // For each list, check if it matches any tag
+  for (const list of allLists) {
+    const listNameLower = list.name.toLowerCase();
+    
+    // Find which tag(s) match this list
+    for (const tag of tagNames) {
+      const tagLower = tag.toLowerCase();
+      
+      // Check for various types of matches
+      if (listNameLower.includes(tagLower) || tagLower.includes(listNameLower)) {
+        // Found a match - list name contains tag or tag contains list name
+        results.push({
+          listId: list.id,
+          listName: list.name,
+          matchedTag: tag
+        });
+        break; // Only match once per list
+      }
+      
+      // Optional: Add more sophisticated matching
+      // Check for word boundaries or partial matches
+      const listWords = listNameLower.split(/[\s\-_]+/);
+      const tagWords = tagLower.split(/[\s\-_]+/);
+      
+      for (const listWord of listWords) {
+        for (const tagWord of tagWords) {
+          if (listWord.includes(tagWord) || tagWord.includes(listWord)) {
+            // Word-level match
+            if (!results.some(r => r.listId === list.id)) {
+              results.push({
+                listId: list.id,
+                listName: list.name,
+                matchedTag: tag
+              });
+            }
+            break;
+          }
+        }
+        if (results.some(r => r.listId === list.id)) break;
+      }
+    }
+  }
+  
+  return results;
+}
+
+// Alternative: More strict matching function
+async function findListsByExactOrPartialMatch(
+  userId: string, 
+  tagNames: string[]
+): Promise<{listId: string, listName: string, matchedTag: string}[]> {
+  if (tagNames.length === 0) {
+    return [];
+  }
+
+  const allLists = await db.query.bookmarkLists.findMany({
+    where: eq(bookmarkLists.userId, userId),
+    columns: {
+      id: true,
+      name: true,
+    },
+  });
+
+  const results: {listId: string, listName: string, matchedTag: string}[] = [];
+  
+  // Create normalized versions for comparison
+  const normalizedTags = tagNames.map(tag => ({
+    original: tag,
+    normalized: tag.toLowerCase().replace(/[^a-z0-9]/g, '')
+  }));
+  
+  for (const list of allLists) {
+    const listNormalized = list.name.toLowerCase().replace(/[^a-z0-9]/g, '');
+    
+    for (const tag of normalizedTags) {
+      // Check different matching strategies
+      if (
+        // Exact substring match
+        listNormalized.includes(tag.normalized) ||
+        tag.normalized.includes(listNormalized) ||
+        // Common prefix (at least 4 characters)
+        (tag.normalized.length >= 4 && listNormalized.startsWith(tag.normalized.substring(0, 4))) ||
+        (listNormalized.length >= 4 && tag.normalized.startsWith(listNormalized.substring(0, 4)))
+      ) {
+        if (!results.some(r => r.listId === list.id)) {
+          results.push({
+            listId: list.id,
+            listName: list.name,
+            matchedTag: tag.original
+          });
+        }
+        break;
+      }
+    }
+  }
+  
+  return results;
 }

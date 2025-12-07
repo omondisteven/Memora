@@ -1,3 +1,4 @@
+// apps\cli\src\commands\bookmarks.ts
 import * as fs from "node:fs";
 import { addToList } from "@/commands/lists";
 import {

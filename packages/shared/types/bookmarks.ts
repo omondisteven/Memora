@@ -1,3 +1,4 @@
+// packages\shared\types\bookmarks.ts
 import { z } from "zod";
 
 import { zCursorV2 } from "./pagination";

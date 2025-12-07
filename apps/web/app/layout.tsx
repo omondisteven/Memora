@@ -15,6 +15,8 @@ import { getServerAuthSession } from "@/server/auth";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 
 import { clientConfig } from "@karakeep/shared/config";
+import { AlertProvider } from '@karakeep/shared-react/contexts';
+import { AlertContainer } from '@karakeep/shared-react/components/alerts';
 
 await loadAllPlugins();
 
@@ -53,6 +55,7 @@ export default async function RootLayout({
   const session = await getServerAuthSession();
   const userSettings = await getUserLocalSettings();
   const isRTL = userSettings.lang === "ar";
+  
   return (
     <html
       lang={userSettings.lang}
@@ -61,17 +64,22 @@ export default async function RootLayout({
     >
       <body className={inter.className}>
         <NuqsAdapter>
-          <Providers
-            session={session}
-            clientConfig={clientConfig}
-            userLocalSettings={await getUserLocalSettings()}
-          >
-            {children}
-            <ReactQueryDevtools initialIsOpen={false} />
-          </Providers>
-          <Toaster />
+          <AlertProvider>
+            <Providers
+              session={session}
+              clientConfig={clientConfig}
+              userLocalSettings={await getUserLocalSettings()}
+            >
+              {children}
+              <ReactQueryDevtools initialIsOpen={false} />
+            </Providers>
+            <AlertContainer />
+            <Toaster />
+          </AlertProvider>
         </NuqsAdapter>
       </body>
     </html>
   );
 }
+
+

@@ -1,3 +1,4 @@
+// apps\cli\src\commands\lists.ts
 import { getGlobalOptions } from "@/lib/globals";
 import {
   printError,

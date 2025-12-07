@@ -1,3 +1,4 @@
+// apps/web/components/dashboard/bookmarks/EditorCard.tsx
 import type { SubmitErrorHandler, SubmitHandler } from "react-hook-form";
 import React, { useEffect, useImperativeHandle, useRef } from "react";
 import { ActionButton } from "@/components/ui/action-button";
@@ -19,6 +20,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
+// Use the existing hook (not the new one)
 import { useCreateBookmarkWithPostHook } from "@karakeep/shared-react/hooks/bookmarks";
 import { BookmarkTypes } from "@karakeep/shared/types/bookmarks";
 
@@ -72,6 +74,7 @@ export default function EditorCard({ className }: { className?: string }) {
   useImperativeHandle(ref, () => inputRef.current);
   useFocusOnKeyPress(inputRef);
 
+  // Use the existing hook (working version)
   const { mutate, isPending } = useCreateBookmarkWithPostHook({
     onSuccess: (resp) => {
       if (resp.alreadyExists) {
@@ -81,7 +84,6 @@ export default function EditorCard({ className }: { className?: string }) {
         });
       }
       form.reset();
-      // if the list layout is used, we reset the size of the editor card to the original size after submitting
       if (bookmarkLayout === "list" && inputRef?.current?.style) {
         inputRef.current.style.height = "auto";
       }
@@ -97,7 +99,6 @@ export default function EditorCard({ className }: { className?: string }) {
     const lines = text.split("\n");
     const urls: URL[] = [];
     for (const line of lines) {
-      // parsing can also throw an exception, but will be caught outside
       const url = new URL(line);
       if (url.protocol != "http:" && url.protocol != "https:") {
         throw new Error("Invalid URL");
@@ -106,16 +107,13 @@ export default function EditorCard({ className }: { className?: string }) {
     }
 
     if (urls.length === 1) {
-      // Only 1 url in the textfield --> simply import it
       mutate({ type: BookmarkTypes.LINK, url: text });
       return;
     }
-    // multiple urls found --> ask the user if it should be imported as multiple URLs or as a text bookmark
     setMultiUrlImportState({ urls, text });
   }
 
   const onInput = (e: React.FormEvent<HTMLTextAreaElement>) => {
-    // Expand the textarea to a max of half the screen size in the list layout only
     if (bookmarkLayout === "list") {
       const target = e.target as HTMLTextAreaElement;
       const maxHeight = window.innerHeight * 0.5;
@@ -135,7 +133,6 @@ export default function EditorCard({ className }: { className?: string }) {
     try {
       tryToImportUrls(text);
     } catch {
-      // Not a URL
       mutate({ type: BookmarkTypes.TEXT, text });
     }
   };
@@ -148,6 +145,7 @@ export default function EditorCard({ className }: { className?: string }) {
       variant: "destructive",
     });
   };
+  
   const cardHeight = useBookmarkLayoutSwitch({
     grid: "h-96",
     masonry: "h-48",
@@ -172,11 +170,6 @@ export default function EditorCard({ className }: { className?: string }) {
     }
   };
 
-  /**
-   * Methods that triggers when "enter" is pressed (without ctrl)
-   * It checks if the current line is a todo
-   * if it is it automatically appends a todo a the start of the new line
-   */
   const handleNewTodo = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     const todoMarkup = "- [ ] ";
     const textarea = inputRef.current;
@@ -255,6 +248,7 @@ export default function EditorCard({ className }: { className?: string }) {
             />
           </FormControl>
         </FormItem>
+        
         <ActionButton
           disabled={!form.formState.dirtyFields.text}
           loading={isPending}

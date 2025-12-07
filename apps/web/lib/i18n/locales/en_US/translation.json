@@ -120,6 +120,8 @@
     "no_tags_match_your_search": "No tags match your search"
   },
   "editor": {
+    "bookmark_saved": "Bookmark saved!",
+    "ai_processing": "AI is analyzing content...",
     "text_toolbar": {
       "markdown_shortcuts": {
         "ordered_list": {

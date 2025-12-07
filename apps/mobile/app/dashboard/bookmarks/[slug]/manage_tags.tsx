@@ -1,3 +1,4 @@
+// apps\mobile\app\dashboard\bookmarks\[slug]\manage_tags.tsx
 import React, { useMemo } from "react";
 import { Pressable, SectionList, TouchableOpacity, View } from "react-native";
 import { Stack, useLocalSearchParams } from "expo-router";

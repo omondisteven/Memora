@@ -1,65 +1,73 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
-# dependencies
-node_modules
-.pnp
-.pnpm-store
+# ============================================
+# Node & Package Managers
+# ============================================
+node_modules/
+.pnp/
+.pnpm-store/
 .pnp.js
 .yarn/install-state.gz
 
-# testing
-coverage
-
-# next.js
+# ============================================
+# Build Outputs
+# ============================================
 .next/
 out/
+build/
+dist/
+.turbo/
 
-# production
-build
-dist
+# Ignore the "next" local build folder (accidentally committed before)
+next/
 
-# misc
-.DS_Store
-*.pem
+# ============================================
+# Testing
+# ============================================
+coverage/
 
-# debug
+# ============================================
+# Logs & Debug
+# ============================================
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+auth_failures.log
 
-# local env files
-.env*.local
+# ============================================
+# Environment Files
+# ============================================
 .env
+.env*.local
 
-# vercel
-.vercel
+# ============================================
+# Misc
+# ============================================
+.DS_Store
+*.pem
+.aider*
+.vercel/
+.idea/
+*.iml
+.vscode/
+.claude/settings.local.json
 
-# typescript
-*.tsbuildinfo
-
-# The sqlite database
+# ============================================
+# SQLite Databases (ALL related files)
+# ============================================
 **/*.db
-data
+**/*.db-journal
+**/*.db-wal
+**/*.db-shm
 
-# PWA Files
+# Ignore entire local DB asset directories
+packages/db/assets/
+apps/**/packages/db/assets/
+
+# ============================================
+# PWA Generated Files
+# ============================================
 **/public/sw.js
 **/public/workbox-*.js
 **/public/worker-*.js
 **/public/sw.js.map
 **/public/workbox-*.js.map
 **/public/worker-*.js.map
-
-# Turbo
-.turbo
-
-# Idea
-.idea
-*.iml
-
-# Aider
-.aider*
-
-# VS-Code
-.vscode
-auth_failures.log
-.claude/settings.local.json

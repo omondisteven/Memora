@@ -1,3 +1,7 @@
+// packages\shared-react\hooks\bookmarks.ts
+// Add this import at the top
+import { useState } from "react";
+import { useBookmarkListAdditions } from "./useBookmarkListAdditions";
 import { getBookmarkRefreshInterval } from "@karakeep/shared/utils/bookmarkUtils";
 
 import { api } from "../trpc";
@@ -38,15 +42,34 @@ export function useCreateBookmarkWithPostHook(
 ) {
   const apiUtils = api.useUtils();
   const postCreationCB = useBookmarkPostCreationHook();
-  return api.bookmarks.createBookmark.useMutation({
+  const [createdBookmarkId, setCreatedBookmarkId] = useState<string | undefined>();
+  
+  // Watch for list additions
+  const { isWatching } = useBookmarkListAdditions(createdBookmarkId);
+
+  const mutation = api.bookmarks.createBookmark.useMutation({
     ...opts[0],
     onSuccess: async (res, req, meta, context) => {
+      // Set the created bookmark ID to start watching for list additions
+      setCreatedBookmarkId(res.id);
+      
       apiUtils.bookmarks.getBookmarks.invalidate();
       apiUtils.bookmarks.searchBookmarks.invalidate();
       await postCreationCB(res.id);
       return opts[0]?.onSuccess?.(res, req, meta, context);
     },
   });
+
+  return {
+    ...mutation,
+    createdBookmarkId,
+    isWatchingForListAdditions: isWatching,
+  };
+}
+
+// Also add this helper hook at the end of the file:
+export function useWatchBookmarkForListAdditions(bookmarkId: string | undefined) {
+  return useBookmarkListAdditions(bookmarkId);
 }
 
 export function useDeleteBookmark(

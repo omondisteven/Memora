@@ -1,3 +1,4 @@
+// packages\shared\types\lists.ts
 import { z } from "zod";
 
 import { parseSearchQuery } from "../searchQueryParser";

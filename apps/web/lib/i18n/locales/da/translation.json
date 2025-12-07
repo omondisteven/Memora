@@ -452,6 +452,8 @@
     "dark_mode": "Mørk tilstand"
   },
   "editor": {
+    "bookmark_saved": "Bookmark saved!",
+    "ai_processing": "AI is analyzing content...",
     "quickly_focus": "Du kan hurtigt fokusere på dette felt ved at bruge genvejen ⌘ + E",
     "multiple_urls_dialog_title": "Importer URL’er som separate bogmærker?",
     "multiple_urls_dialog_desc": "Indtastningen indeholder flere URL’er på separate linjer. Ønsker du at importere dem som individuelle bogmærker?",

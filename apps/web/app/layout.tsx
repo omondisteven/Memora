@@ -1,22 +1,28 @@
-import type { Metadata } from "next";
+// apps/web/app/layout.tsx
+import type { Metadata, Viewport } from "next";
+import React from "react";
 import { Inter } from "next/font/google";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
-
-import { loadAllPlugins } from "@karakeep/shared-server";
-
-import "@karakeep/tailwind-config/globals.css";
-
-import type { Viewport } from "next";
-import React from "react";
-import { Toaster } from "@/components/ui/toaster";
-import Providers from "@/lib/providers";
-import { getUserLocalSettings } from "@/lib/userLocalSettings/userLocalSettings";
-import { getServerAuthSession } from "@/server/auth";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 
+// import "@karakeep/tailwind-config/globals.css";
+import "../../../tooling/tailwind/globals.css";
+
+
+import { loadAllPlugins } from "@karakeep/shared-server";
 import { clientConfig } from "@karakeep/shared/config";
-import { AlertProvider } from '@karakeep/shared-react/contexts';
-import { AlertContainer } from '@karakeep/shared-react/components/alerts';
+import { AlertProvider } from "@karakeep/shared-react/contexts";
+import { AlertContainer } from "@karakeep/shared-react/components/alerts";
+
+import Providers from "@/lib/providers";
+import { Toaster } from "@/components/ui/toaster";
+import { getUserLocalSettings } from "@/lib/userLocalSettings/userLocalSettings";
+import { getServerAuthSession } from "@/server/auth";
+
+// ✅ NEW: PWA install prompt
+import InstallPrompt from "@/components/pwa/InstallPrompt";
+import { InstallPromptProvider } from "@/components/pwa/InstallPromptProvider";
+import InstallReminderToast from "@/components/pwa/InstallReminderToast";
 
 await loadAllPlugins();
 
@@ -49,13 +55,13 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
+}) {
   const session = await getServerAuthSession();
   const userSettings = await getUserLocalSettings();
   const isRTL = userSettings.lang === "ar";
-  
+
   return (
     <html
       lang={userSettings.lang}
@@ -68,11 +74,19 @@ export default async function RootLayout({
             <Providers
               session={session}
               clientConfig={clientConfig}
-              userLocalSettings={await getUserLocalSettings()}
+              userLocalSettings={userSettings}
             >
-              {children}
+              {/* PWA install prompt (browser-only) */}
+              <InstallPrompt />
+
+              <InstallPromptProvider>
+                {children}
+                <InstallReminderToast />
+              </InstallPromptProvider>
+
               <ReactQueryDevtools initialIsOpen={false} />
             </Providers>
+
             <AlertContainer />
             <Toaster />
           </AlertProvider>
@@ -81,5 +95,4 @@ export default async function RootLayout({
     </html>
   );
 }
-
 

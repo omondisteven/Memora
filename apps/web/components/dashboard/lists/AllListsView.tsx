@@ -1,7 +1,8 @@
+// apps/web/components/dashboard/lists/AllListsView.tsx
 "use client";
 
 import Link from "next/link";
-import { EditListModal } from "@/components/dashboard/lists/EditListModal";
+import { EditListModal } from "@/components/dashboard/lists/EditListModal_old";
 import { Button } from "@/components/ui/button";
 import { CollapsibleTriggerChevron } from "@/components/ui/collapsible";
 import { useTranslation } from "@/lib/i18n/client";

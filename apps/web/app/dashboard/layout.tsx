@@ -1,5 +1,7 @@
+// apps/web/app/dashboard/layout.tsx
 import { redirect } from "next/navigation";
 import AllLists from "@/components/dashboard/sidebar/AllLists";
+import AllFeeds from "@/components/dashboard/sidebar/AllFeeds";
 import MobileSidebar from "@/components/shared/sidebar/MobileSidebar";
 import Sidebar from "@/components/shared/sidebar/Sidebar";
 import SidebarLayout from "@/components/shared/sidebar/SidebarLayout";
@@ -16,6 +18,7 @@ import {
   Home,
   Search,
   Tag,
+  Rss, 
 } from "lucide-react";
 
 import { PluginManager, PluginType } from "@karakeep/shared/plugins";
@@ -33,9 +36,10 @@ export default async function Dashboard({
     redirect("/");
   }
 
-  const [lists, userSettings] = await Promise.all([
+  const [lists, userSettings, feeds] = await Promise.all([
     tryCatch(api.lists.list()),
     tryCatch(api.users.settings()),
+    tryCatch(api.feeds.list()),
   ]);
 
   if (userSettings.error) {
@@ -52,6 +56,14 @@ export default async function Dashboard({
 
   if (lists.error) {
     throw lists.error;
+  }
+
+  // Add error handling for feeds
+  if (feeds.error) {
+    // Handle feed error - you might want to log it but not throw
+    // since feeds might not be critical for the layout to function
+    console.error("Error fetching feeds:", feeds.error);
+    // Continue without feeds, they'll be handled as empty
   }
 
   const items = (t: TFunction) =>
@@ -85,6 +97,12 @@ export default async function Dashboard({
         icon: <Archive size={18} />,
         path: "/dashboard/archive",
       },
+
+    //   {
+    //   name: "RSS Feeds",
+    //   icon: <Rss size={18} />,
+    //   path: "/dashboard/feeds",
+    // },
     ].flat();
 
   const mobileSidebar = (t: TFunction) => [
@@ -104,6 +122,8 @@ export default async function Dashboard({
             items={items}
             extraSections={
               <>
+                <Separator />
+                <AllFeeds initialData={feeds.data || { feeds: [] }} />
                 <Separator />
                 <AllLists initialData={lists.data} />
               </>

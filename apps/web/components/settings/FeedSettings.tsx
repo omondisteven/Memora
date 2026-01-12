@@ -1,3 +1,4 @@
+// apps\web\components\settings\FeedSettings.tsx
 "use client";
 
 import React from "react";

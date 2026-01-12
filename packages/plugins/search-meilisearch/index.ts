@@ -1,3 +1,4 @@
+// packages/plugins/search-meilisearch/index.ts
 // Auto-register the MeiliSearch provider when this package is imported
 import { PluginManager, PluginType } from "@karakeep/shared/plugins";
 

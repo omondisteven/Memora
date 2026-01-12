@@ -1,8 +1,20 @@
+
 {
   "compilerOptions": {
     "baseUrl": ".",
     "paths": {
-      "@/*": ["./apps/*/src"]
+      "@karakeep/shared-server": ["packages/shared-server/src"],
+      "@karakeep/trpc": ["packages/trpc/src"]
     }
-  }
+  },
+  "include": ["apps/**/*", "packages/**/*"]
 }
+
+// {
+//   "compilerOptions": {
+//     "baseUrl": ".",
+//     "paths": {
+//       "@/*": ["./apps/*/src"]
+//     }
+//   }
+// }

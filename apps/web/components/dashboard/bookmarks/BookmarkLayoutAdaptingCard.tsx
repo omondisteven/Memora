@@ -1,3 +1,4 @@
+// apps/web/components/dashboard/bookmarks/BookmarkLayoutAdaptingCard.tsx
 "use client";
 
 import type { BookmarksLayoutTypes } from "@/lib/userLocalSettings/types";

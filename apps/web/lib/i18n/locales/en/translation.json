@@ -23,6 +23,7 @@
     "note": "Note",
     "attachments": "Attachments",
     "highlights": "Highlights",
+    "rss_feeds": "RSS Feeds",
     "source": "Source",
     "screenshot": "Screenshot",
     "video": "Video",
@@ -61,30 +62,18 @@
   },
   "actions": {
     "change_layout": "Change Layout",
-    "archive": "Archive",
-    "unarchive": "Un-archive",
-    "favorite": "Favorite",
-    "unfavorite": "Unfavorite",
-    "delete": "Delete",
     "toggle_show_archived": "Show Archived",
-    "refresh": "Refresh",
     "recrawl": "Recrawl",
-    "download_full_page_archive": "Download Full Page Archive",
     "edit_tags": "Edit Tags",
     "edit_notes": "Edit Notes",
     "add_to_list": "Add to List",
     "select_all": "Select All",
     "unselect_all": "Unselect All",
-    "copy_link": "Copy Link",
     "close_bulk_edit": "Close Bulk Edit",
     "bulk_edit": "Bulk Edit",
-    "manage_lists": "Manage Lists",
-    "remove_from_list": "Remove from List",
     "save": "Save",
     "add": "Add",
-    "edit": "Edit",
     "confirm": "Confirm",
-    "open_editor": "Open Editor",
     "create": "Create",
     "fetch_now": "Fetch Now",
     "summarize_with_ai": "Summarize with AI",
@@ -96,6 +85,22 @@
     "regenerate": "Regenerate",
     "apply_all": "Apply All",
     "ignore": "Ignore",
+    "refreshing": "Refreshing...",
+    "refresh": "Refresh",
+    "refetch": "Re-fetch",
+    "edit": "Edit",
+    "open_editor": "Open Editor",
+    "unfavorite": "Unfavorite",
+    "favorite": "Favorite",
+    "unarchive": "Unarchive",
+    "archive": "Archive",
+    "download_full_page_archive": "Download Full Page Archive",
+    "copy_link": "Copy Link",
+    "share": "Share",
+    "manage_lists": "Manage Lists",
+    "remove_from_list": "Remove from List",
+    "delete": "Delete",
+
     "sort": {
       "title": "Sort",
       "relevant_first": "Most Relevant First",
@@ -149,6 +154,7 @@
         "lists": "Lists",
         "bookmark_collections": "Bookmark collections",
         "highlights": "Highlights",
+        "rss_feeds": "RSS Feeds",
         "text_highlights": "Text highlights",
         "storage_used": "Storage Used",
         "total_asset_storage": "Total asset storage",
@@ -446,7 +452,8 @@
         "reindex_all_bookmarks": "Reindex All Bookmarks",
         "clean_assets": "Clean Dangling Assets & Re-sync Metadata",
         "migrate_large_link_html_content": "Move Large Inline HTML Content to Assets",
-        "reprocess_assets_fix_mode": "Reprocess Unprocessed Assets"
+        "reprocess_assets_fix_mode": "Reprocess Unprocessed Assets",
+        "share": "Share"
       }
     },
     "users_list": {
@@ -597,7 +604,10 @@
     "is_not_from_feed": "Is not from RSS Feed",
     "and": "And",
     "or": "Or",
-    "history": "Recent Searches"
+    "history": "Recent Searches",
+    "suggestions": "Bookmarks",
+    "searchInList": "Search in list...",
+    "noResults": "No bookmarks found"
   },
   "preview": {
     "view_original": "View Original",
@@ -619,6 +629,7 @@
     "placeholder": "Paste a link or an image, write a note or drag and drop an image in here…",
     "placeholder_v2": "Paste a link, write a note or drop an image…",
     "new_item": "NEW ITEM",
+    "upload_files": "Upload files",
     "disabled_submissions": "Submissions are disabled",
     "text_toolbar": {
       "undo": "Undo",
@@ -677,12 +688,15 @@
   },
   "toasts": {
     "bookmarks": {
-      "updated": "The bookmark has been updated!",
-      "deleted": "The bookmark has been deleted!",
-      "refetch": "Re-fetch has been enqueued!",
-      "full_page_archive": "Full Page Archive creation has been triggered",
-      "delete_from_list": "The bookmark has been deleted from the list",
-      "clipboard_copied": "Link has been added to your clipboard!"
+      "deleted": "The bookmark has been deleted",
+      "refresh_scheduled": "Refresh Scheduled",
+      "refresh_failed": "Refresh Failed",
+      "full_page_archive_scheduled": "Full Page Archive Scheduled",
+      "refetch": "Bookmark refresh scheduled. It may take a few moments to complete.",
+      "updated": "Bookmark updated",
+      "delete_from_list": "Removed from list",
+      "clipboard_copied": "Link copied to clipboard",
+      "full_page_archive": "Full page archive scheduled"
     },
     "lists": {
       "created": "List has been created!",

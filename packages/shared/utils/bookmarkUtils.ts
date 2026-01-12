@@ -1,3 +1,4 @@
+// @karakeep/shared/utils/bookmarkUtils.ts
 import { BookmarkTypes, ZBookmark, ZBookmarkedLink } from "../types/bookmarks";
 import { getAssetUrl } from "./assetUtils";
 
@@ -106,4 +107,23 @@ export function getBookmarkTitle(bookmark: ZBookmark) {
   }
 
   return bookmark.title ? bookmark.title : title;
+}
+
+// Add to packages\shared\utils\bookmarkUtils.ts
+
+export function hasDownloadedVideo(bookmark: ZBookmark): boolean {
+  if (bookmark.content.type !== BookmarkTypes.LINK) {
+    return false;
+  }
+  
+  // Check if videoAssetId exists and the bookmark has been crawled
+  return !!(bookmark.content.videoAssetId && bookmark.content.crawledAt);
+}
+
+export function getBookmarkVideoUrl(bookmark: ZBookmark): string | null {
+  if (bookmark.content.type !== BookmarkTypes.LINK || !bookmark.content.videoAssetId) {
+    return null;
+  }
+  
+  return getAssetUrl(bookmark.content.videoAssetId);
 }

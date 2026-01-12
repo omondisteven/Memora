@@ -1,3 +1,4 @@
+// apps/web/components/dashboard/header/Header.tsx
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import GlobalActions from "@/components/dashboard/GlobalActions";

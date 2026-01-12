@@ -1,3 +1,4 @@
+// apps\web\components\dashboard\bookmarks\BookmarkOptions.tsx
 "use client";
 
 import { useEffect, useState } from "react";
@@ -21,6 +22,8 @@ import {
   RotateCw,
   SquarePen,
   Trash2,
+  Share2,
+  Loader2, // Add this import
 } from "lucide-react";
 import { useSession } from "next-auth/react";
 
@@ -93,21 +96,59 @@ export default function BookmarkOptions({ bookmark }: { bookmark: ZBookmark }) {
   });
 
   const crawlBookmarkMutator = useRecrawlBookmark({
-    onSuccess: () => {
+    onSuccess: (response) => {
       toast({
-        description: t("toasts.bookmarks.refetch"),
+        title: t("toasts.bookmarks.refresh_scheduled"),
+        description: response?.message || "Bookmark refresh scheduled successfully",
+        duration: 3000,
+      });
+      
+      // Log to console for debugging (remove in production)
+      console.log("[BookmarkOptions] Refresh scheduled:", {
+        bookmarkId: response?.bookmarkId,
+        jobId: response?.jobId,
+        url: response?.url,
+        timestamp: new Date().toISOString(),
       });
     },
-    onError,
+    onError: (error) => {
+      const errorMessage = error.message || t("common.something_went_wrong");
+      
+      toast({
+        variant: "destructive",
+        title: t("toasts.bookmarks.refresh_failed"),
+        description: errorMessage,
+        duration: 5000,
+      });
+      
+      // Log error for debugging
+      console.error("[BookmarkOptions] Refresh failed:", {
+        error: error.message,
+        bookmarkId: bookmark.id,
+        timestamp: new Date().toISOString(),
+      });
+      
+      onError(); // Call original onError if needed
+    },
   });
 
   const fullPageArchiveBookmarkMutator = useRecrawlBookmark({
-    onSuccess: () => {
+    onSuccess: (response) => {
       toast({
-        description: t("toasts.bookmarks.full_page_archive"),
+        title: t("toasts.bookmarks.full_page_archive_scheduled"),
+        description: response?.message || "Full page archive scheduled",
+        duration: 3000,
       });
     },
-    onError,
+    onError: (error) => {
+      toast({
+        variant: "destructive",
+        title: t("toasts.bookmarks.refresh_failed"),
+        description: error.message || "Failed to schedule full page archive",
+        duration: 5000,
+      });
+      onError();
+    },
   });
 
   const removeFromListMutator = useRemoveBookmarkFromList({
@@ -118,6 +159,25 @@ export default function BookmarkOptions({ bookmark }: { bookmark: ZBookmark }) {
     },
     onError,
   });
+
+  function shareBookmark(bookmark: ZBookmark) {
+    if (bookmark.content.type !== BookmarkTypes.LINK) return;
+
+    const url = bookmark.content.url;
+    const title = bookmark.title ?? "Shared link";
+
+    if (navigator.share) {
+      navigator.share({
+        title,
+        url,
+      });
+    } else {
+      window.open(
+        `mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(url)}`,
+        "_blank",
+      );
+    }
+  }
 
   // Define action items array
   const actionItems = [
@@ -180,6 +240,11 @@ export default function BookmarkOptions({ bookmark }: { bookmark: ZBookmark }) {
       visible: isOwner && bookmark.content.type === BookmarkTypes.LINK,
       disabled: false,
       onClick: () => {
+        console.log("[BookmarkOptions] User triggered full page archive:", {
+          bookmarkId: bookmark.id,
+          url: (bookmark.content as ZBookmarkedLink).url,
+          timestamp: new Date().toISOString(),
+        });
         fullPageArchiveBookmarkMutator.mutate({
           bookmarkId: bookmark.id,
           archiveFullPage: true,
@@ -201,6 +266,15 @@ export default function BookmarkOptions({ bookmark }: { bookmark: ZBookmark }) {
         });
       },
     },
+    {
+      id: "share",
+      title: t("actions.share"),
+      icon: <Share2 className="mr-2 size-4" />,
+      visible: bookmark.content.type === BookmarkTypes.LINK,
+      disabled: false,
+      onClick: () => shareBookmark(bookmark),
+    },
+
     {
       id: "manage-lists",
       title: t("actions.manage_lists"),
@@ -229,12 +303,26 @@ export default function BookmarkOptions({ bookmark }: { bookmark: ZBookmark }) {
         }),
     },
     {
-      id: "refresh",
-      title: t("actions.refresh"),
-      icon: <RotateCw className="mr-2 size-4" />,
+      id: "refetch",
+      title: crawlBookmarkMutator.isPending ? t("actions.refreshing") : t("actions.refetch"),
+      icon: crawlBookmarkMutator.isPending ? (
+        <Loader2 className="mr-2 size-4 animate-spin" />
+      ) : (
+        <RotateCw className="mr-2 size-4" />
+      ),
       visible: isOwner && bookmark.content.type === BookmarkTypes.LINK,
-      disabled: demoMode,
-      onClick: () => crawlBookmarkMutator.mutate({ bookmarkId: bookmark.id }),
+      disabled: demoMode || crawlBookmarkMutator.isPending,
+      onClick: () => {
+        // Log user action
+        console.log("[BookmarkOptions] User clicked refresh:", {
+          bookmarkId: bookmark.id,
+          url: (bookmark.content as ZBookmarkedLink).url,
+          title: bookmark.title,
+          timestamp: new Date().toISOString(),
+        });
+        
+        crawlBookmarkMutator.mutate({ bookmarkId: bookmark.id });
+      },
     },
     {
       id: "delete",

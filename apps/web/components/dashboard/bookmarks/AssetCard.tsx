@@ -1,3 +1,4 @@
+// apps\web\components\dashboard\bookmarks\AssetCard.tsx
 "use client";
 
 import Image from "next/image";

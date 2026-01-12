@@ -1,3 +1,4 @@
+// apps/web/server/auth.ts
 import { Adapter, AdapterUser } from "@auth/core/adapters";
 import { DrizzleAdapter } from "@auth/drizzle-adapter";
 import { count, eq } from "drizzle-orm";

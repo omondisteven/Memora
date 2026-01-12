@@ -1,3 +1,4 @@
+// @karakeep/trpc/models/bookmarks.ts
 import { TRPCError } from "@trpc/server";
 import {
   and,
@@ -186,6 +187,16 @@ export class Bookmark extends BareBookmark {
         publisher: link.publisher,
         datePublished: link.datePublished,
         dateModified: link.dateModified,
+
+        //product fields
+        price: link.price, 
+        originalPrice: link.originalPrice,
+        currency: link.currency,
+        availability: link.availability,
+        brand: link.brand,
+        sku:  link.sku,
+        productCategory: link.productCategory, 
+        isProductPage: link.true,
       };
     }
     if (bookmark.text) {
@@ -443,6 +454,18 @@ export class Bookmark extends BareBookmark {
               publisher: row.bookmarkLinks.publisher,
               datePublished: row.bookmarkLinks.datePublished,
               dateModified: row.bookmarkLinks.dateModified,
+
+              price: row.bookmarkLinks.price,
+              originalPrice: row.bookmarkLinks.originalPrice,
+              currency: row.bookmarkLinks.currency,
+              availability: row.bookmarkLinks.availability,
+              brand: row.bookmarkLinks.brand,
+              sku: row.bookmarkLinks.sku,
+              gtin: row.bookmarkLinks.gtin,
+              productCategory: row.bookmarkLinks.productCategory,
+              ratingValue: row.bookmarkLinks.ratingValue,
+              reviewCount: row.bookmarkLinks.reviewCount,
+              isProductPage: row.bookmarkLinks.isProductPage?.valueOf() || false,
             };
           } else if (row.bookmarkTexts) {
             content = {

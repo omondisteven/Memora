@@ -39,7 +39,7 @@ import { useTranslation } from "@/lib/i18n/client";
 import data from "@emoji-mart/data";
 import Picker from "@emoji-mart/react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { X } from "lucide-react";
+import { X, Brain } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
@@ -62,12 +62,14 @@ export function EditListModal({
   list,
   prefill,
   children,
+  onSuccess,
 }: {
   open?: boolean;
   setOpen?: (v: boolean) => void;
   list?: ZBookmarkList;
   prefill?: Partial<Omit<ZBookmarkList, "id">>;
   children?: React.ReactNode;
+  onSuccess?: (newList: ZBookmarkList) => void; 
 }) {
   const { t } = useTranslation();
   const router = useRouter();
@@ -119,7 +121,13 @@ export function EditListModal({
         description: t("toasts.lists.created"),
       });
       setOpen(false);
-      router.push(`/dashboard/lists/${resp.id}`);
+      // Call onSuccess callback if provided
+      if (onSuccess) {
+        onSuccess(resp);
+      } else {
+        // Default behavior: navigate to the new list
+        router.push(`/dashboard/lists/${resp.id}`);
+      }
       form.reset();
     },
     onError: (e) => {
@@ -218,26 +226,37 @@ export function EditListModal({
               </DialogTitle>
             </DialogHeader>
             <div className="flex w-full gap-2 py-4">
+              {/* Single FormField for icon - with brain icon for smart lists */}
               <FormField
                 control={form.control}
                 name="icon"
                 render={({ field }) => {
+                  const currentListType = form.watch("type");
+                  
                   return (
                     <FormItem>
                       <FormControl>
-                        <Popover>
-                          <PopoverTrigger className="h-full rounded border border-input px-2 text-2xl">
-                            {field.value}
-                          </PopoverTrigger>
-                          <PopoverContent className="w-auto">
-                            <Picker
-                              data={data}
-                              onEmojiSelect={(e: { native: string }) =>
-                                field.onChange(e.native)
-                              }
-                            />
-                          </PopoverContent>
-                        </Popover>
+                        {currentListType === "smart" ? (
+                          // Show brain icon for smart lists (non-editable)
+                          <div className="flex h-full items-center justify-center rounded border border-input px-2 text-2xl">
+                            <Brain size={24} />
+                          </div>
+                        ) : (
+                          // Show emoji picker for manual lists
+                          <Popover>
+                            <PopoverTrigger className="h-full rounded border border-input px-2 text-2xl">
+                              {field.value}
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto">
+                              <Picker
+                                data={data}
+                                onEmojiSelect={(e: { native: string }) =>
+                                  field.onChange(e.native)
+                                }
+                              />
+                            </PopoverContent>
+                          </Popover>
+                        )}
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -255,7 +274,7 @@ export function EditListModal({
                         <Input
                           type="text"
                           className="w-full"
-                          placeholder="List Name"
+                          placeholder="Enter List Name"
                           {...field}
                         />
                       </FormControl>
@@ -348,6 +367,7 @@ export function EditListModal({
                 );
               }}
             />
+            {/* SEARCH QUERY INPUT - This will now appear correctly */}
             {listType === "smart" && (
               <FormField
                 control={form.control}

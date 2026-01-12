@@ -1,3 +1,4 @@
+// packages/plugins/search-meilisearch/src/env.ts
 import { z } from "zod";
 
 export const envConfig = z

@@ -1,3 +1,4 @@
+// apps\web\components\dashboard\sidebar\AllLists.tsx
 "use client";
 
 import { useCallback, useState } from "react";
@@ -9,13 +10,13 @@ import { Button } from "@/components/ui/button";
 import { CollapsibleTriggerTriangle } from "@/components/ui/collapsible";
 import { useTranslation } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
-import { CirclePlus, MoreHorizontal } from "lucide-react";
+import { CirclePlus, MoreHorizontal, Brain, Folder } from "lucide-react";
 
 import type { ZBookmarkList } from "@karakeep/shared/types/lists";
 import { ZBookmarkListTreeNode } from "@karakeep/shared/utils/listUtils";
 
 import { CollapsibleBookmarkLists } from "../lists/CollapsibleBookmarkLists";
-import { EditListModal } from "../lists/EditListModal";
+import { EditListModal } from "../lists/EditListModal_old";
 import { ListOptions } from "../lists/ListOptions";
 
 export default function AllLists({
@@ -32,30 +33,48 @@ export default function AllLists({
 
   const [selectedListId, setSelectedListId] = useState<string | null>(null);
 
+  const getListIcon = (list: ZBookmarkList) => {
+    if (list.type === "smart") {
+      return <Brain size={16} />;
+    }
+    return list.icon ? (
+      <span className="text-lg">{list.icon}</span>
+    ) : (
+      <Folder size={16} />
+    );
+  };
+
   return (
-    <ul className="max-h-full gap-y-2 overflow-auto text-sm">
-      <li className="flex justify-between pb-3 font-bold">
+    <div className="space-y-2">
+      {/* Header */}
+      <div className="flex justify-between pb-1 font-bold">
         <p>Lists</p>
         <EditListModal>
           <Link href="#">
             <CirclePlus className="mr-2 size-5" strokeWidth={1.5} />
           </Link>
         </EditListModal>
-      </li>
+      </div>
+      
+      {/* All Lists link */}
       <SidebarItem
         logo={<span className="text-lg">📋</span>}
         name={t("lists.all_lists")}
         path={`/dashboard/lists`}
-        linkClassName="py-0.5"
-        className="px-0.5"
+        linkClassName="py-1"
+        className="px-0"
       />
+      
+      {/* Favorites link */}
       <SidebarItem
         logo={<span className="text-lg">⭐️</span>}
         name={t("lists.favourites")}
         path={`/dashboard/favourites`}
-        linkClassName="py-0.5"
-        className="px-0.5"
+        linkClassName="py-1"
+        className="px-0"
       />
+      
+      {/* Lists - auto-expanding based on content */}
       <CollapsibleBookmarkLists
         initialData={initialData.lists}
         isOpenFunc={isNodeOpen}
@@ -71,12 +90,12 @@ export default function AllLists({
             }
             logo={
               <span className="flex">
-                <span className="text-lg"> {node.item.icon}</span>
+                {getListIcon(node.item)}
               </span>
             }
             name={node.item.name}
             path={`/dashboard/lists/${node.item.id}`}
-            className="group px-0.5"
+            className="group px-0"
             right={
               <ListOptions
                 onOpenChange={(open) => {
@@ -113,11 +132,11 @@ export default function AllLists({
                 </Button>
               </ListOptions>
             }
-            linkClassName="py-0.5"
+            linkClassName="py-1"
             style={{ marginLeft: `${level * 1}rem` }}
           />
         )}
       />
-    </ul>
+    </div>
   );
 }

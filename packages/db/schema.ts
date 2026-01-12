@@ -190,6 +190,41 @@ export const bookmarks = sqliteTable(
   ],
 );
 
+export const videoTranscripts = sqliteTable(
+  "videoTranscripts",
+  {
+    id: text("id")
+      .notNull()
+      .primaryKey()
+      .$defaultFn(() => createId()),
+
+    bookmarkId: text("bookmarkId")
+      .notNull()
+      .references(() => bookmarks.id, { onDelete: "cascade" })
+      .unique(),
+
+    assetId: text("assetId")
+      .notNull()
+      .references(() => assets.id, { onDelete: "cascade" }),
+
+    status: text("status", {
+      enum: ["pending", "processing", "completed", "failed"],
+    })
+      .notNull()
+      .default("pending"),
+
+    text: text("text"),
+
+    createdAt: createdAtField(),
+    modifiedAt: modifiedAtField(),
+  },
+  (vt) => [
+    index("videoTranscripts_bookmarkId_idx").on(vt.bookmarkId),
+    index("videoTranscripts_status_idx").on(vt.status),
+  ],
+);
+
+
 export const bookmarkLinks = sqliteTable(
   "bookmarkLinks",
   {
@@ -216,6 +251,20 @@ export const bookmarkLinks = sqliteTable(
       enum: ["pending", "failure", "success"],
     }).default("pending"),
     crawlStatusCode: integer("crawlStatusCode").default(200),
+
+    // Product fields:
+    price: text("price"),
+    originalPrice: text("originalPrice"),
+    currency: text("currency"),
+    availability: text("availability"),
+    brand: text("brand"),
+    sku: text("sku"),
+    mpn: text("mpn"),
+    gtin: text("gtin"),
+    productCategory: text("productCategory"),
+    ratingValue: text("ratingValue"),
+    reviewCount: integer("reviewCount"),
+    isProductPage: integer("isProductPage", { mode: "boolean" }).default(false),
   },
   (bl) => [index("bookmarkLinks_url_idx").on(bl.url)],
 );
@@ -760,6 +809,21 @@ export const bookmarkRelations = relations(bookmarks, ({ many, one }) => ({
   importSessionBookmarks: many(importSessionBookmarks),
 }));
 
+export const videoTranscriptsRelations = relations(
+  videoTranscripts,
+  ({ one }) => ({
+    bookmark: one(bookmarks, {
+      fields: [videoTranscripts.bookmarkId],
+      references: [bookmarks.id],
+    }),
+    asset: one(assets, {
+      fields: [videoTranscripts.assetId],
+      references: [assets.id],
+    }),
+  }),
+);
+
+
 export const assetRelations = relations(assets, ({ one }) => ({
   bookmark: one(bookmarks, {
     fields: [assets.bookmarkId],
@@ -968,5 +1032,6 @@ export const schema = {
   subscriptions,
   importSessions,
   importSessionBookmarks,
+  videoTranscripts,
 };
 

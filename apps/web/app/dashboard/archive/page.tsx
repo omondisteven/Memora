@@ -1,3 +1,4 @@
+// apps/web/app/dashboard/archive/page.tsx
 import type { Metadata } from "next";
 import Bookmarks from "@/components/dashboard/bookmarks/Bookmarks";
 import InfoTooltip from "@/components/ui/info-tooltip";
@@ -23,12 +24,13 @@ function header() {
 }
 
 export default async function ArchivedBookmarkPage() {
-  return (
+  return (    
     <Bookmarks
       header={header()}
       query={{ archived: true }}
       showDivider={true}
       showEditorCard={true}
+      excludeRssFeeds={true} // Exclude RSS feeds from archive too
     />
   );
 }

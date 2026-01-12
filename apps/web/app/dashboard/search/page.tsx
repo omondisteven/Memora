@@ -1,3 +1,4 @@
+// apps\web\app\dashboard\search\page.tsx
 "use client";
 
 import { Suspense, useEffect } from "react";

@@ -27,6 +27,8 @@ import metascraperPublisher from "metascraper-publisher";
 import metascraperTitle from "metascraper-title";
 import metascraperTwitter from "metascraper-twitter";
 import metascraperUrl from "metascraper-url";
+// Add product-specific scrapers
+import metascraperProduct from "../metascraper-plugins/metascraper-product";
 import { crawlerStatusCodeCounter, workerStatsCounter } from "metrics";
 import {
   fetchWithProxy,
@@ -161,6 +163,8 @@ const metascraperParser = metascraper([
     },
   }),
   metascraperUrl(),
+  // Add product-specific scrapers
+  metascraperProduct(),
 ]);
 
 interface Cookie {
@@ -638,6 +642,309 @@ async function extractMetadata(
   });
   logger.info(`[Crawler][${jobId}] Done extracting metadata from the page.`);
   return meta;
+}
+
+// Add this function to detect if a page is a product page
+// Add this function to detect if a page is a product page
+async function detectProductPage(
+  htmlContent: string,
+  url: string,
+  jobId: string
+): Promise<{
+  isProductPage: boolean;
+  metadata: {
+    price?: string;
+    currency?: string;
+    availability?: string;
+    brand?: string;
+    sku?: string;
+    productCategory?: string;
+    ratingValue?: string;
+    reviewCount?: string;
+    mpn?: string;
+    gtin?: string;
+    // Add other product fields
+  };
+}> {
+  logger.info(`[Crawler][${jobId}] Detecting if page is a product page...`);
+  
+  const urlLower = url.toLowerCase();
+  
+  // URL-based detection (similar to your old code)
+  const isEcommerceUrl = 
+    urlLower.includes('/p/') || 
+    urlLower.includes('/product/') || 
+    urlLower.includes('/item/') ||
+    urlLower.includes('/dp/') ||
+    urlLower.includes('/products/') ||
+    urlLower.includes('/shop/') ||
+    urlLower.includes('/buy/') ||
+    urlLower.includes('/cart/') ||
+    urlLower.includes('amazon.com') ||
+    urlLower.includes('ebay.com') ||
+    urlLower.includes('jumia') ||
+    urlLower.includes('carrefour');
+  
+  // HTML-based detection for product schema
+  const dom = new JSDOM(htmlContent, { url });
+  const document = dom.window.document;
+  
+  let hasProductSchema = false;
+  let productMetadata: any = {};
+  
+  // Check for structured data (Schema.org)
+  const scriptTags = document.querySelectorAll('script[type="application/ld+json"]');
+  for (const script of scriptTags) {
+    try {
+      const json = JSON.parse(script.textContent || '');
+      const checkSchema = (data: any) => {
+        if (data['@type'] === 'Product' || 
+            data['@type'] === 'IndividualProduct' ||
+            data['@type'] === 'SomeProducts' ||
+            (Array.isArray(data['@type']) && data['@type'].includes('Product'))) {
+          hasProductSchema = true;
+          
+          // Extract product metadata from schema
+          productMetadata = {
+            price: data.offers?.price || data.price,
+            currency: data.offers?.priceCurrency || data.priceCurrency,
+            availability: data.offers?.availability || data.availability,
+            brand: data.brand?.name || data.brand,
+            sku: data.sku,
+            mpn: data.mpn,
+            gtin: data.gtin13 || data.gtin12 || data.gtin,
+            productCategory: data.category,
+            ratingValue: data.aggregateRating?.ratingValue,
+            reviewCount: data.aggregateRating?.reviewCount,
+          };
+        }
+      };
+      
+      if (Array.isArray(json)) {
+        json.forEach(checkSchema);
+      } else {
+        checkSchema(json);
+      }
+    } catch (e) {
+      // Ignore JSON parsing errors
+    }
+  }
+  
+  // Check for Open Graph product tags
+  const ogProductTags = document.querySelectorAll('meta[property^="product:"]');
+  if (ogProductTags.length > 0) {
+    hasProductSchema = true;
+    ogProductTags.forEach(tag => {
+      const property = tag.getAttribute('property');
+      const content = tag.getAttribute('content');
+      if (property && content) {
+        switch (property) {
+          case 'product:price:amount':
+            productMetadata = { ...productMetadata, price: content };
+            break;
+          case 'product:price:currency':
+            productMetadata = { ...productMetadata, currency: content };
+            break;
+          case 'product:availability':
+            productMetadata = { ...productMetadata, availability: content };
+            break;
+          case 'product:brand':
+            productMetadata = { ...productMetadata, brand: content };
+            break;
+        }
+      }
+    });
+  }
+  
+  // Check for ecommerce-specific elements - FIXED: Removed :contains() selector
+  const addToCartSelectors = [
+    '[class*="add-to-cart"]',
+    '[class*="addToCart"]', 
+    '[id*="add-to-cart"]',
+    'button',
+    'input[type="submit"]',
+    'a[href*="cart"]',
+    'a[href*="checkout"]',
+    'a[href*="buy"]'
+  ];
+  
+  let hasAddToCartButton = false;
+  for (const selector of addToCartSelectors) {
+    const elements = document.querySelectorAll(selector);
+    for (const element of elements) {
+      const text = element.textContent?.toLowerCase() || '';
+      const value = (element as HTMLInputElement).value?.toLowerCase() || '';
+      const className = element.className?.toLowerCase() || '';
+      const id = element.id?.toLowerCase() || '';
+      
+      if (text.includes('add to cart') || 
+          text.includes('buy now') || 
+          text.includes('purchase') ||
+          text.includes('checkout') ||
+          value.includes('add to cart') ||
+          value.includes('buy now') ||
+          className.includes('cart') ||
+          id.includes('cart') ||
+          className.includes('buy') ||
+          id.includes('buy')) {
+        hasAddToCartButton = true;
+        break;
+      }
+    }
+    if (hasAddToCartButton) break;
+  }
+  
+  // Check for price elements
+  const priceSelectors = [
+    '[class*="price"]',
+    '[class*="Price"]', 
+    '[itemprop="price"]',
+    '.price',
+    '.Price',
+    '.product-price',
+    '.current-price',
+    '.sale-price',
+    '.offer-price',
+    'span.price',
+    'div.price',
+    'p.price',
+    '[data-price]',
+    '[id*="price"]',
+  ];
+  
+  let hasPriceElement = false;
+  for (const selector of priceSelectors) {
+    const elements = document.querySelectorAll(selector);
+    if (elements.length > 0) {
+      hasPriceElement = true;
+      break;
+    }
+  }
+  
+  const isProductPage = isEcommerceUrl || hasProductSchema || (hasAddToCartButton && hasPriceElement);
+  
+  logger.info(`[Crawler][${jobId}] Product page detection result: ${isProductPage}`);
+  
+  return {
+    isProductPage,
+    metadata: productMetadata,
+  };
+}
+
+// Add this function to extract price from HTML
+// Replace the existing extractPriceFromHTML function with this improved version:
+function extractPriceFromHTML(htmlContent: string): { 
+  price?: string; 
+  currency?: string;
+  originalPrice?: string;
+} {
+  const dom = new JSDOM(htmlContent);
+  const document = dom.window.document;
+  
+  let price: string | undefined;
+  let currency: string | undefined;
+  let originalPrice: string | undefined;
+  
+  // First, try to find price in structured data (Schema.org)
+  const scriptTags = document.querySelectorAll('script[type="application/ld+json"]');
+  for (const script of scriptTags) {
+    try {
+      const data = JSON.parse(script.textContent || '');
+      const findPriceData = (obj: any) => {
+        if (obj['@type'] === 'Product' || obj['@type'] === 'Offer') {
+          if (obj.price || (obj.offers && obj.offers.price)) {
+            const foundPrice = obj.price || obj.offers.price;
+            const foundCurrency = obj.priceCurrency || obj.offers.priceCurrency;
+            
+            // Check if it's a sale price
+            if (obj.offers && obj.offers.price && obj.price && obj.price !== obj.offers.price) {
+              originalPrice = obj.price;
+              price = obj.offers.price;
+              currency = obj.offers.priceCurrency || obj.priceCurrency;
+            } else {
+              price = foundPrice;
+              currency = foundCurrency;
+            }
+          }
+        }
+      };
+      
+      if (Array.isArray(data)) {
+        data.forEach(findPriceData);
+      } else {
+        findPriceData(data);
+      }
+    } catch (e) {
+      // Ignore JSON errors
+    }
+  }
+  
+  // If not found in structured data, look for price patterns in HTML
+  if (!price) {
+    const priceSelectors = [
+      '[itemprop="price"]',
+      '[data-price]',
+      '.price',
+      '.Price',
+      '.product-price',
+      '.current-price',
+      '.sale-price',
+      '.offer-price',
+      '.discount-price',
+      '.final-price',
+      'span.price',
+      'div.price',
+      'p.price',
+      '.amount',
+      '.product__price',
+    ];
+    
+    for (const selector of priceSelectors) {
+      const elements = document.querySelectorAll(selector);
+      for (const element of elements) {
+        const text = element.textContent?.trim() || '';
+        
+        // Look for price patterns like $19.99, €19,99, £19.99, etc.
+        const priceMatch = text.match(/(?:[\$€£¥₹₽₴₩₪₫֏؋৲৳૱௹฿៛₠₡₢₣₤₥₦₧₨₩₪₫₭₮₯₰₱₲₳₴₵₶₷₸₹₺₻₼₽₾₿\s])?\s*([\d,.]+)/);
+        if (priceMatch) {
+          const matchedPrice = priceMatch[0];
+          const numericPrice = matchedPrice.replace(/[^\d.,]/g, '');
+          
+          // Clean up price (remove thousands separators, ensure decimal point)
+          price = numericPrice.replace(/\.(?=.*\.)/g, '').replace(',', '.');
+          
+          // Detect currency
+          if (text.includes('$')) currency = 'USD';
+          else if (text.includes('€')) currency = 'EUR';
+          else if (text.includes('£')) currency = 'GBP';
+          else if (text.includes('KSh') || text.includes('KES')) currency = 'KES';
+          else if (text.includes('₹')) currency = 'INR';
+          else if (text.includes('¥') || text.includes('元')) currency = 'JPY';
+          else if (text.includes('R$')) currency = 'BRL';
+          else if (text.includes('₽')) currency = 'RUB';
+          
+          // Look for original/strikethrough price
+          const parent = element.parentElement;
+          if (parent) {
+            const strikeElements = parent.querySelectorAll('s, del, strike, .old-price, .original-price');
+            for (const strikeEl of strikeElements) {
+              const strikeText = strikeEl.textContent?.trim() || '';
+              const strikeMatch = strikeText.match(/(?:[\$€£¥₹\s])?\s*([\d,.]+)/);
+              if (strikeMatch) {
+                originalPrice = strikeMatch[1].replace(/[^\d.,]/g, '').replace(/\.(?=.*\.)/g, '').replace(',', '.');
+                break;
+              }
+            }
+          }
+          
+          break;
+        }
+      }
+      if (price) break;
+    }
+  }
+  
+  return { price, currency, originalPrice };
 }
 
 function extractReadableContent(
@@ -1120,11 +1427,43 @@ async function crawlAndParseUrl(
     crawlerStatusCodeCounter.labels(statusCode.toString()).inc();
   }
 
+  // Extract regular metadata
   const meta = await Promise.race([
     extractMetadata(htmlContent, browserUrl, jobId),
     abortPromise(abortSignal),
   ]);
   abortSignal.throwIfAborted();
+
+  // Detect if it's a product page and extract product metadata
+  const productDetection = await detectProductPage(htmlContent, browserUrl, jobId);
+  abortSignal.throwIfAborted();
+
+  // Extract price from HTML if not found in schema
+  // Extract price from HTML if not found in schema
+let productMetadata = productDetection.metadata;
+const priceInfo = extractPriceFromHTML(htmlContent);
+
+// Merge price info, prioritizing structured data, then HTML extraction
+productMetadata = {
+  ...productMetadata,
+  price: productMetadata.price || priceInfo.price,
+  currency: productMetadata.currency || priceInfo.currency,
+  // Only set originalPrice if we have it from HTML extraction
+  ...(priceInfo.originalPrice && { originalPrice: priceInfo.originalPrice }),
+};
+
+// Add this in crawlAndParseUrl after extracting productMetadata:
+logger.info(`[Crawler][${jobId}] Product metadata extracted:`, {
+  price: productMetadata.price,
+  currency: productMetadata.currency,
+  isProductPage: productDetection.isProductPage,
+});
+
+// Also check if meta (from metascraper) has price info
+if (meta.price && !productMetadata.price) {
+  productMetadata.price = meta.price;
+  productMetadata.currency = meta.currency;
+}
 
   let readableContent = await Promise.race([
     extractReadableContent(htmlContent, browserUrl, jobId),
@@ -1144,6 +1483,7 @@ async function crawlAndParseUrl(
     jobId,
   );
   abortSignal.throwIfAborted();
+  
   let imageAssetInfo: DBAssetType | null = null;
   if (meta.image) {
     const downloaded = await downloadAndStoreImage(
@@ -1185,27 +1525,50 @@ async function crawlAndParseUrl(
   readableContent = null;
 
   await db.transaction(async (txn) => {
+    // Update bookmarkLinks with metadata
     await txn
-      .update(bookmarkLinks)
-      .set({
-        title: meta.title,
-        description: meta.description,
-        // Don't store data URIs as they're not valid URLs and are usually quite large
-        imageUrl: meta.image?.startsWith("data:") ? null : meta.image,
-        favicon: meta.logo,
-        htmlContent: inlineHtmlContent,
-        contentAssetId:
-          htmlContentAssetInfo.result === "stored"
-            ? htmlContentAssetInfo.assetId
-            : null,
-        crawledAt: new Date(),
-        crawlStatusCode: statusCode,
-        author: meta.author,
-        publisher: meta.publisher,
-        datePublished: parseDate(meta.datePublished),
-        dateModified: parseDate(meta.dateModified),
-      })
-      .where(eq(bookmarkLinks.id, bookmarkId));
+  .update(bookmarkLinks)
+  .set({
+    title: meta.title,
+    description: meta.description,
+    // Don't store data URIs as they're not valid URLs and are usually quite large
+    imageUrl: meta.image?.startsWith("data:") ? null : meta.image,
+    favicon: meta.logo,
+    htmlContent: inlineHtmlContent,
+    contentAssetId:
+      htmlContentAssetInfo.result === "stored"
+        ? htmlContentAssetInfo.assetId
+        : null,
+    crawledAt: new Date(),
+    crawlStatusCode: statusCode,
+    author: meta.author,
+    publisher: meta.publisher, // This is where publisher gets stored
+    datePublished: parseDate(meta.datePublished),
+    dateModified: parseDate(meta.dateModified),
+    
+    // ========== ADD/UPDATE THIS SECTION ==========
+    // Store product metadata (from metascraperProduct and detection)
+    price: meta.price || productMetadata.price || null,
+    currency: meta.currency || productMetadata.currency || null,
+    availability: meta.availability || productMetadata.availability || null,
+    brand: meta.brand || productMetadata.brand || null,
+    sku: meta.sku || productMetadata.sku || null,
+    // Add other fields from metascraperProduct if they exist
+    ...(meta.ratingValue && { ratingValue: meta.ratingValue }),
+    ...(meta.reviewCount && { reviewCount: parseInt(meta.reviewCount) || null }),
+    
+    // Set isProductPage based on detection OR if we have price data
+    isProductPage: productDetection.isProductPage || !!(meta.price || productMetadata.price),
+  })
+  .where(eq(bookmarkLinks.id, bookmarkId));
+
+    // If you have a separate productMetadata table, you would insert/update it here
+    // if (productDetection.isProductPage) {
+    //   await txn.insert(productMetadata).values({
+    //     bookmarkId,
+    //     ...productMetadata
+    //   });
+    // }
 
     if (screenshotAssetInfo) {
       await updateAsset(

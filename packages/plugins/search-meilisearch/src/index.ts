@@ -1,3 +1,4 @@
+// packages/plugins/search-meilisearch/src/index.ts
 import type { Index } from "meilisearch";
 import { MeiliSearch } from "meilisearch";
 

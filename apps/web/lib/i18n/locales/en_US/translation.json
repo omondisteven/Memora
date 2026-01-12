@@ -7,6 +7,7 @@
     "note": "Note",
     "attachments": "Attachments",
     "highlights": "Highlights",
+    "rss_feeds": "RSS Feeds",
     "source": "Source",
     "url": "URL",
     "name": "Name",
@@ -55,27 +56,15 @@
       "relevant_first": "Most Relevant First"
     },
     "change_layout": "Change Layout",
-    "archive": "Archive",
-    "unarchive": "Un-archive",
-    "favorite": "Favorite",
-    "unfavorite": "Unfavorite",
-    "delete": "Delete",
-    "refresh": "Refresh",
     "recrawl": "Recrawl",
-    "download_full_page_archive": "Download Full Page Archive",
     "edit_tags": "Edit Tags",
     "add_to_list": "Add to List",
     "select_all": "Select All",
     "unselect_all": "Unselect All",
-    "copy_link": "Copy Link",
     "close_bulk_edit": "Close Bulk Edit",
     "bulk_edit": "Bulk Edit",
-    "manage_lists": "Manage Lists",
-    "remove_from_list": "Remove from List",
     "save": "Save",
     "add": "Add",
-    "edit": "Edit",
-    "open_editor": "Open Editor",
     "create": "Create",
     "fetch_now": "Fetch Now",
     "summarize_with_ai": "Summarize with AI",
@@ -90,7 +79,21 @@
     "confirm": "Confirm",
     "regenerate": "Regenerate",
     "load_more": "Load More",
-    "edit_notes": "Edit Notes"
+    "edit_notes": "Edit Notes",
+    "refreshing": "Refreshing...",
+    "refresh": "Refresh",
+    "edit": "Edit",
+    "open_editor": "Open Editor",
+    "unfavorite": "Unfavorite",
+    "favorite": "Favorite",
+    "unarchive": "Unarchive",
+    "archive": "Archive",
+    "download_full_page_archive": "Download Full Page Archive",
+    "copy_link": "Copy Link",
+    "share": "Share",
+    "manage_lists": "Manage Lists",
+    "remove_from_list": "Remove from List",
+    "delete": "Delete"
   },
   "highlights": {
     "no_highlights": "You don't have any highlights yet."
@@ -121,6 +124,7 @@
   },
   "editor": {
     "bookmark_saved": "Bookmark saved!",
+    "upload_files": "Upload files",
     "ai_processing": "AI is analyzing content...",
     "text_toolbar": {
       "markdown_shortcuts": {
@@ -357,6 +361,7 @@
         "lists": "Lists",
         "bookmark_collections": "Bookmark collections",
         "highlights": "Highlights",
+        "rss_feeds":"RSS Feeds",
         "text_highlights": "Text highlights",
         "storage_used": "Storage Used",
         "total_asset_storage": "Total asset storage",
@@ -662,11 +667,14 @@
   "toasts": {
     "bookmarks": {
       "deleted": "The bookmark has been deleted",
-      "refetch": "Re-fetch has been added to the queue",
-      "full_page_archive": "Full Page Archive creation has been triggered",
-      "delete_from_list": "The bookmark has been deleted from the list",
-      "clipboard_copied": "Link has been added to your clipboard",
-      "updated": "The bookmark has been updated"
+      "refresh_scheduled": "Refresh Scheduled",
+      "refresh_failed": "Refresh Failed",
+      "full_page_archive_scheduled": "Full Page Archive Scheduled",
+      "refetch": "Bookmark refresh scheduled. It may take a few moments to complete.",
+      "updated": "Bookmark updated",
+      "delete_from_list": "Removed from list",
+      "clipboard_copied": "Link copied to clipboard",
+      "full_page_archive": "Full page archive scheduled"
     },
     "lists": {
       "created": "List has been created",

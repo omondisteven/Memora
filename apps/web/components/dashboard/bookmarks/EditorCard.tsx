@@ -1,7 +1,7 @@
-// apps/web/components/dashboard/bookmarks/EditorCard.tsx
 import type { SubmitErrorHandler, SubmitHandler } from "react-hook-form";
 import React, { useEffect, useImperativeHandle, useRef } from "react";
 import { ActionButton } from "@/components/ui/action-button";
+import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormItem } from "@/components/ui/form";
 import InfoTooltip from "@/components/ui/info-tooltip";
 import MultipleChoiceDialog from "@/components/ui/multiple-choice-dialog";
@@ -19,6 +19,7 @@ import { cn, getOS } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
+import { Upload } from "lucide-react"; // Add this import
 
 // Use the existing hook (not the new one)
 import { useCreateBookmarkWithPostHook } from "@karakeep/shared-react/hooks/bookmarks";
@@ -55,6 +56,7 @@ interface MultiUrlImportState {
 export default function EditorCard({ className }: { className?: string }) {
   const { t } = useTranslation();
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [multiUrlImportState, setMultiUrlImportState] =
     React.useState<MultiUrlImportState | null>(null);
@@ -194,6 +196,57 @@ export default function EditorCard({ className }: { className?: string }) {
     textarea.dispatchEvent(new Event("input", { bubbles: true }));
   };
 
+  const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (demoMode) {
+      toast({
+        description: "File upload is disabled in demo mode",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const files = event.target.files;
+    if (!files || files.length === 0) return;
+
+    // Process each file
+    const uploadPromises = Array.from(files).map(async (file) => {
+      try {
+        await uploadAsset(file);
+        toast({
+          description: `Uploaded: ${file.name}`,
+          variant: "default",
+        });
+      } catch (error) {
+        console.error("Error uploading file:", error);
+        toast({
+          description: `Failed to upload: ${file.name}`,
+          variant: "destructive",
+        });
+      }
+    });
+
+    await Promise.all(uploadPromises);
+
+    // Reset file input
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
+
+  const handleUploadClick = () => {
+    if (demoMode) {
+      toast({
+        description: "File upload is disabled in demo mode",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    if (fileInputRef.current) {
+      fileInputRef.current.click();
+    }
+  };
+
   const OS = getOS();
 
   return (
@@ -249,18 +302,45 @@ export default function EditorCard({ className }: { className?: string }) {
           </FormControl>
         </FormItem>
         
-        <ActionButton
-          disabled={!form.formState.dirtyFields.text}
-          loading={isPending}
-          type="submit"
-          variant="secondary"
-        >
-          {form.formState.dirtyFields.text
-            ? demoMode
-              ? t("editor.disabled_submissions")
-              : `${t("actions.save")} (${OS === "macos" ? "⌘" : "Ctrl"} + Enter)`
-            : t("actions.save")}
-        </ActionButton>
+        <div className="flex gap-2">
+          {/* File Upload Button */}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleUploadClick}
+            disabled={isPending || demoMode}
+            className="flex-1"
+          >
+            <Upload className="mr-2 size-4" />
+            {t("editor.upload_files")}
+          </Button>
+          
+          {/* Hidden file input */}
+          <input
+            ref={fileInputRef}
+            type="file"
+            multiple
+            onChange={handleFileUpload}
+            className="hidden"
+            accept="image/*,video/*,audio/*,application/pdf,text/*,.doc,.docx,.xls,.xlsx,.ppt,.pptx"
+          />
+          
+          {/* Save Button */}
+          <ActionButton
+            disabled={!form.formState.dirtyFields.text}
+            loading={isPending}
+            type="submit"
+            variant="secondary"
+            className="flex-1"
+          >
+            {form.formState.dirtyFields.text
+              ? demoMode
+                ? t("editor.disabled_submissions")
+                : `${t("actions.save")} (${OS === "macos" ? "⌘" : "Ctrl"} + Enter)`
+              : t("actions.save")}
+          </ActionButton>
+        </div>
 
         {multiUrlImportState && (
           <MultipleChoiceDialog

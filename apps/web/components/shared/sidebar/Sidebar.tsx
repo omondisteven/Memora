@@ -1,3 +1,4 @@
+// apps\web\components\shared\sidebar\Sidebar.tsx
 import { useTranslation } from "@/lib/i18n/server";
 import { TFunction } from "i18next";
 
@@ -18,8 +19,9 @@ export default async function Sidebar({
   const { t } = await useTranslation();
 
   return (
-    <aside className="flex h-[calc(100vh-64px)] w-60 flex-col gap-5 border-r p-4">
-      <div>
+    <aside className="flex h-[calc(100vh-64px)] w-60 flex-col overflow-hidden border-r">
+      {/* Fixed main navigation section */}
+      <div className="flex-shrink-0 p-4">
         <ul className="space-y-2 text-sm">
           {items(t).map((item) => (
             <SidebarItem
@@ -31,8 +33,16 @@ export default async function Sidebar({
           ))}
         </ul>
       </div>
-      {extraSections}
-      <SidebarVersion serverVersion={serverConfig.serverVersion} />
+      
+      {/* Scrollable extra sections (Lists, RSS Feeds) */}
+      <div className="flex-1 overflow-y-auto p-4 pt-0">
+        {extraSections}
+      </div>
+      
+      {/* Fixed version at bottom */}
+      <div className="flex-shrink-0 p-4 pt-0">
+        <SidebarVersion serverVersion={serverConfig.serverVersion} />
+      </div>
     </aside>
   );
 }

@@ -1,7 +1,13 @@
+// apps\workers\workerUtils.ts
 import { eq } from "drizzle-orm";
 
 import { db, KarakeepDBTransaction } from "@karakeep/db";
-import { assets, AssetTypes, bookmarks } from "@karakeep/db/schema";
+import { 
+  assets, 
+  AssetTypes, 
+  bookmarks, 
+  bookmarkLinks  // ← Add this import
+} from "@karakeep/db/schema";
 
 type DBAssetType = typeof assets.$inferInsert;
 export async function updateAsset(
@@ -17,37 +23,54 @@ export async function updateAsset(
 }
 
 export async function getBookmarkDetails(bookmarkId: string) {
-  const bookmark = await db.query.bookmarks.findFirst({
-    where: eq(bookmarks.id, bookmarkId),
-    with: {
-      link: true,
-      assets: true,
-    },
-  });
+  // Query bookmarks with related link and assets
+  const result = await db.select({
+    bookmarkId: bookmarks.id,
+    userId: bookmarks.userId,
+    url: bookmarkLinks.url,
+    assetId: assets.id,
+    assetType: assets.assetType,
+  })
+  .from(bookmarks)
+  .leftJoin(bookmarkLinks, eq(bookmarks.id, bookmarkLinks.id))
+  .leftJoin(assets, eq(bookmarks.id, assets.bookmarkId))
+  .where(eq(bookmarks.id, bookmarkId));
 
-  if (!bookmark || !bookmark.link) {
+  if (result.length === 0 || !result[0].url) {
     throw new Error("The bookmark either doesn't exist or is not a link");
   }
+
+  const userId = result[0].userId;
+  const url = result[0].url;
+  
+  // Filter out null assets and group by type
+  const assetsList = result
+    .filter(row => row.assetId && row.assetType)
+    .map(row => ({
+      id: row.assetId!,
+      assetType: row.assetType! as AssetTypes
+    }));
+
   return {
-    url: bookmark.link.url,
-    userId: bookmark.userId,
-    screenshotAssetId: bookmark.assets.find(
-      (a) => a.assetType == AssetTypes.LINK_SCREENSHOT,
+    url,
+    userId,
+    screenshotAssetId: assetsList.find(
+      (a) => a.assetType === AssetTypes.LINK_SCREENSHOT,
     )?.id,
-    imageAssetId: bookmark.assets.find(
-      (a) => a.assetType == AssetTypes.LINK_BANNER_IMAGE,
+    imageAssetId: assetsList.find(
+      (a) => a.assetType === AssetTypes.LINK_BANNER_IMAGE,
     )?.id,
-    fullPageArchiveAssetId: bookmark.assets.find(
-      (a) => a.assetType == AssetTypes.LINK_FULL_PAGE_ARCHIVE,
+    fullPageArchiveAssetId: assetsList.find(
+      (a) => a.assetType === AssetTypes.LINK_FULL_PAGE_ARCHIVE,
     )?.id,
-    videoAssetId: bookmark.assets.find(
-      (a) => a.assetType == AssetTypes.LINK_VIDEO,
+    videoAssetId: assetsList.find(
+      (a) => a.assetType === AssetTypes.LINK_VIDEO,
     )?.id,
-    precrawledArchiveAssetId: bookmark.assets
-      .filter((a) => a.assetType == AssetTypes.LINK_PRECRAWLED_ARCHIVE)
+    precrawledArchiveAssetId: assetsList
+      .filter((a) => a.assetType === AssetTypes.LINK_PRECRAWLED_ARCHIVE)
       .at(-1)?.id,
-    contentAssetId: bookmark.assets.find(
-      (a) => a.assetType == AssetTypes.LINK_HTML_CONTENT,
+    contentAssetId: assetsList.find(
+      (a) => a.assetType === AssetTypes.LINK_HTML_CONTENT,
     )?.id,
   };
 }

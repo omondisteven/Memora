@@ -1,3 +1,4 @@
+// apps\web\components\dashboard\bookmarks\BookmarkedTextEditor.tsx (Dialog)
 import { BookmarkMarkdownComponent } from "@/components/dashboard/bookmarks/BookmarkMarkdownComponent";
 import {
   Dialog,

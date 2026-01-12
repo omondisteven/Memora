@@ -1,3 +1,4 @@
+// src/packages/trpc/routers/_app.ts
 import { router } from "../index";
 import { adminAppRouter } from "./admin";
 import { apiKeysAppRouter } from "./apiKeys";
@@ -15,6 +16,7 @@ import { subscriptionsRouter } from "./subscriptions";
 import { tagsAppRouter } from "./tags";
 import { usersAppRouter } from "./users";
 import { webhooksAppRouter } from "./webhooks";
+import { videosRouter } from "./videos";
 
 export const appRouter = router({
   bookmarks: bookmarksAppRouter,
@@ -33,6 +35,7 @@ export const appRouter = router({
   invites: invitesAppRouter,
   publicBookmarks: publicBookmarks,
   subscriptions: subscriptionsRouter,
+  videos: videosRouter,
 });
 // export type definition of API
 export type AppRouter = typeof appRouter;

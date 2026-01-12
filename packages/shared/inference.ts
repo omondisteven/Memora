@@ -1,3 +1,4 @@
+// packages/shared/inference.ts
 import { Ollama } from "ollama";
 import OpenAI from "openai";
 import { zodResponseFormat } from "openai/helpers/zod";

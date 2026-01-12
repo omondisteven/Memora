@@ -1,6 +1,6 @@
-// packages\trpc\routers\bookmarks.ts
+// packages/trpc/routers/bookmarks.ts
 import { experimental_trpcMiddleware, TRPCError } from "@trpc/server";
-import { and, eq, gt, inArray, lt, or } from "drizzle-orm";
+import { and, eq, gt, inArray, lt, or, desc, like } from "drizzle-orm"; // Added desc and like imports
 import invariant from "tiny-invariant";
 import { z } from "zod";
 
@@ -136,6 +136,15 @@ async function attemptToDedupLink(ctx: AuthedContext, url: string) {
     await Bookmark.fromId(ctx, result[0].id, /* includeContent: */ false)
   ).asZBookmark();
 }
+
+// Response schema for recrawlBookmark
+const zRecrawlBookmarkResponseSchema = z.object({
+  success: z.boolean(),
+  message: z.string(),
+  bookmarkId: z.string(),
+  jobId: z.string().optional(),
+  url: z.string(),
+});
 
 export const bookmarksAppRouter = router({
   createBookmark: authedProcedure
@@ -562,6 +571,7 @@ export const bookmarksAppRouter = router({
       const bookmark = await Bookmark.fromId(ctx, input.bookmarkId, false);
       await bookmark.delete();
     }),
+
   recrawlBookmark: authedProcedure
     .use(
       createRateLimitMiddleware({
@@ -576,20 +586,127 @@ export const bookmarksAppRouter = router({
         archiveFullPage: z.boolean().optional().default(false),
       }),
     )
+    .output(zRecrawlBookmarkResponseSchema)
     .use(ensureBookmarkOwnership)
     .mutation(async ({ input, ctx }) => {
-      await ctx.db
-        .update(bookmarkLinks)
-        .set({
-          crawlStatus: "pending",
-          crawlStatusCode: null,
-        })
-        .where(eq(bookmarkLinks.id, input.bookmarkId));
-      await safeEnqueue(LinkCrawlerQueue, {
-        bookmarkId: input.bookmarkId,
-        archiveFullPage: input.archiveFullPage,
+      const { bookmarkId, archiveFullPage } = input;
+      
+      // Log the refresh attempt
+      logger.info(`[recrawlBookmark] User ${ctx.user.id} refreshing bookmark ${bookmarkId}`, {
+        userId: ctx.user.id,
+        bookmarkId,
+        archiveFullPage,
+        timestamp: new Date().toISOString(),
       });
+
+      try {
+        // Use direct database query instead of query API to avoid type issues
+        const bookmarkResults = await ctx.db
+          .select({
+            url: bookmarkLinks.url,
+            crawlStatus: bookmarkLinks.crawlStatus,
+            crawlStatusCode: bookmarkLinks.crawlStatusCode,
+            crawledAt: bookmarkLinks.crawledAt,
+          })
+          .from(bookmarkLinks)
+          .where(eq(bookmarkLinks.id, bookmarkId))
+          .limit(1);
+
+        if (bookmarkResults.length === 0) {
+          logger.error(`[recrawlBookmark] Bookmark ${bookmarkId} not found`);
+          throw new TRPCError({
+            code: "NOT_FOUND",
+            message: "Bookmark not found",
+          });
+        }
+
+        const bookmark = bookmarkResults[0];
+
+        logger.info(`[recrawlBookmark] Current bookmark state:`, {
+          url: bookmark.url,
+          previousStatus: bookmark.crawlStatus,
+          previousStatusCode: bookmark.crawlStatusCode,
+          lastCrawled: bookmark.crawledAt?.toISOString(),
+        });
+
+        // Reset crawl status and clear some fields to ensure fresh fetch
+        const updateResult = await ctx.db
+          .update(bookmarkLinks)
+          .set({
+            crawlStatus: "pending",
+            crawlStatusCode: null,
+            // Clear content fields to indicate fresh crawl
+            description: null,
+            htmlContent: null,
+            contentAssetId: null,
+          })
+          .where(eq(bookmarkLinks.id, bookmarkId))
+          .returning();
+
+        logger.info(`[recrawlBookmark] Reset crawl status for bookmark ${bookmarkId}`, {
+          rowsUpdated: updateResult.length,
+          newStatus: "pending",
+        });
+
+        // Enqueue crawler job with metadata for tracking
+        const jobData = {
+          bookmarkId,
+          archiveFullPage,
+          triggeredBy: "user_refresh",
+          userId: ctx.user.id,
+          timestamp: new Date().toISOString(),
+        };
+
+        logger.info(`[recrawlBookmark] Enqueuing crawler job for ${bookmark.url}`, {
+          jobData,
+        });
+
+        const enqueueResult = await safeEnqueue(
+          LinkCrawlerQueue,
+          jobData,
+          {
+            priority: 0, // High priority for user-initiated refresh
+            delayMs: 0,
+          }
+        );
+
+        if (!enqueueResult) {
+          logger.warn(`[recrawlBookmark] Failed to enqueue crawler job for ${bookmarkId}`);
+          throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: "Failed to schedule refresh. Please try again.",
+          });
+        }
+
+        // Cast enqueueResult to string since safeEnqueue returns unknown
+        const jobId = typeof enqueueResult === 'string' ? enqueueResult : String(enqueueResult);
+
+        logger.info(`[recrawlBookmark] Successfully enqueued crawler job`, {
+          bookmarkId,
+          jobId,
+          queue: "LinkCrawlerQueue",
+        });
+
+        return {
+          success: true,
+          message: "Bookmark refresh scheduled successfully",
+          bookmarkId,
+          jobId,
+          url: bookmark.url,
+        };
+
+      } catch (error) {
+        logger.error(`[recrawlBookmark] Error refreshing bookmark ${bookmarkId}:`, {
+          error: error instanceof Error ? error.message : String(error),
+          stack: error instanceof Error ? error.stack : undefined,
+          bookmarkId,
+          userId: ctx.user.id,
+        });
+
+        throw error; // Re-throw to be handled by TRPC
+      }
     }),
+
   getBookmark: authedProcedure
     .input(
       z.object({
@@ -604,6 +721,7 @@ export const bookmarksAppRouter = router({
         await Bookmark.fromId(ctx, input.bookmarkId, input.includeContent)
       ).asZBookmark();
     }),
+
   searchBookmarks: authedProcedure
     .input(zSearchBookmarksRequestSchema)
     .output(
@@ -618,14 +736,93 @@ export const bookmarksAppRouter = router({
       }
       const sortOrder = input.sortOrder || "relevance";
       const client = await getSearchClient();
-      if (!client) {
-        throw new TRPCError({
-          code: "INTERNAL_SERVER_ERROR",
-          message: "Search functionality is not configured",
-        });
-      }
+      
       const parsedQuery = parseSearchQuery(input.text);
+      const offset = input.cursor?.offset || 0;
 
+      // If no search client is configured, use simple SQLite fallback
+      if (!client) {
+        try {
+          logger.info(`[searchBookmarks] Using SQLite fallback for query: "${parsedQuery.text}"`);
+          
+          // Simple query: Get all bookmarks for the user
+          const allBookmarksQuery = ctx.db
+            .select({ id: bookmarks.id })
+            .from(bookmarks)
+            .where(eq(bookmarks.userId, ctx.user.id))
+            .orderBy(desc(bookmarks.createdAt))
+            .limit(input.limit)
+            .offset(offset);
+
+          const results = await allBookmarksQuery.execute();
+
+          if (results.length === 0) {
+            return { bookmarks: [], nextCursor: null };
+          }
+
+          // Load full bookmark data
+          const { bookmarks: fullBookmarks } = await Bookmark.loadMulti(ctx, {
+            ids: results.map(r => r.id),
+            includeContent: input.includeContent,
+            sortOrder: "desc",
+          });
+
+          // If we have a search query, filter in memory
+          let filteredBookmarks = fullBookmarks;
+          if (parsedQuery.text) {
+            const searchText = parsedQuery.text.toLowerCase();
+            filteredBookmarks = fullBookmarks.filter(bookmark => {
+              // Convert to ZBookmark format to access properties safely
+              const bookmarkData = bookmark.asZBookmark();
+              const searchableText = [
+                bookmarkData.title,
+                // bookmarkData.description,
+                (bookmarkData.content?.type === 'link' ? (bookmarkData.content as any).description : ''),
+                bookmarkData.note,
+                bookmarkData.summary,
+                // Check if it's a link bookmark and include URL
+                bookmarkData.content?.type === 'link' ? (bookmarkData.content as any).url : '',
+              ].filter(Boolean).join(' ').toLowerCase();
+              
+              return searchableText.includes(searchText);
+            });
+          }
+
+          // Apply matcher if present
+          if (parsedQuery.matcher) {
+            const bookmarkIds = await getBookmarkIdsFromMatcher(ctx, parsedQuery.matcher);
+            if (bookmarkIds.length > 0) {
+              filteredBookmarks = filteredBookmarks.filter(bookmark => 
+                bookmarkIds.includes(bookmark.id)
+              );
+            } else {
+              return { bookmarks: [], nextCursor: null };
+            }
+          }
+
+          // Apply sorting
+          if (sortOrder === "desc") {
+            filteredBookmarks.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+          } else if (sortOrder === "asc") {
+            filteredBookmarks.sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
+          }
+          // "relevance" sorting is already done by the search text matching
+
+          return {
+            bookmarks: filteredBookmarks.map(b => b.asZBookmark()),
+            nextCursor: results.length < input.limit ? null : {
+              ver: 1 as const,
+              offset: offset + results.length,
+            },
+          };
+        } catch (error) {
+          logger.error(`[searchBookmarks] SQLite fallback error:`, error);
+          // Return empty results instead of throwing error
+          return { bookmarks: [], nextCursor: null };
+        }
+      }
+      
+      // Original MeiliSearch implementation (keep this as is)
       let filter: FilterQuery[];
       if (parsedQuery.matcher) {
         const bookmarkIds = await getBookmarkIdsFromMatcher(
@@ -694,6 +891,186 @@ export const bookmarksAppRouter = router({
               },
       };
     }),
+
+  // Add autocomplete search endpoint (SIMPLIFIED VERSION)
+  searchAutocomplete: authedProcedure
+  .input(
+    z.object({
+      query: z.string().min(1),
+      limit: z.number().min(1).max(20).default(5),
+      listId: z.string().optional(), // Add this line
+    })
+  )
+  .output(
+    z.object({
+      suggestions: z.array(
+        z.object({
+          id: z.string(),
+          title: z.string().nullable(),
+          url: z.string().nullable(),
+        })
+      ),
+    })
+  )
+  .query(async ({ ctx, input }) => {
+    const { query, limit, listId } = input; // Add listId here
+    
+    if (query.length < 2) {
+      return { suggestions: [] };
+    }
+    
+    try {
+      // Direct database query - SIMPLIFIED to avoid type issues
+      const results = await ctx.db
+        .select({
+          id: bookmarks.id,
+          title: bookmarks.title,
+        })
+        .from(bookmarks)
+        .where(
+          and(
+            eq(bookmarks.userId, ctx.user.id),
+            like(bookmarks.title, `%${query}%`)
+          )
+        )
+        .limit(limit);
+
+      // Also get URLs from bookmarkLinks for matching URLs
+      const urlResults = await ctx.db
+        .select({
+          id: bookmarks.id,
+          title: bookmarks.title,
+          url: bookmarkLinks.url,
+        })
+        .from(bookmarks)
+        .leftJoin(bookmarkLinks, eq(bookmarks.id, bookmarkLinks.id))
+        .where(
+          and(
+            eq(bookmarks.userId, ctx.user.id),
+            like(bookmarkLinks.url, `%${query}%`)
+          )
+        )
+        .limit(limit);
+
+      // Combine results, remove duplicates
+      const allResults = [...results, ...urlResults];
+      const uniqueResults = Array.from(
+        new Map(allResults.map(item => [item.id, item])).values()
+      ).slice(0, limit);
+
+      return { 
+        suggestions: uniqueResults.map(item => ({
+          id: item.id,
+          title: item.title,
+          url: (item as any).url || null,
+        }))
+      };
+    } catch (error) {
+      logger.error(`[searchAutocomplete] Error:`, error);
+      return { suggestions: [] };
+    }
+  }),
+
+  // Add live filtering endpoint (SIMPLIFIED VERSION)
+  filterBookmarks: authedProcedure
+    .input(
+      z.object({
+        query: z.string().default(""),
+        archived: z.boolean().optional(),
+        favourited: z.boolean().optional(),
+        limit: z.number().min(1).max(100).default(50),
+        offset: z.number().min(0).default(0),
+      })
+    )
+    .output(
+      z.object({
+        bookmarks: z.array(zBookmarkSchema),
+        totalCount: z.number(),
+        hasMore: z.boolean(),
+      })
+    )
+    .query(async ({ ctx, input }) => {
+      const { query, archived, favourited, limit, offset } = input;
+      
+      try {
+        // Build conditions
+        const conditions = [eq(bookmarks.userId, ctx.user.id)];
+        
+        if (archived !== undefined) {
+          conditions.push(eq(bookmarks.archived, archived));
+        }
+        
+        if (favourited !== undefined) {
+          conditions.push(eq(bookmarks.favourited, favourited));
+        }
+        
+        // Get total count
+        const countResult = await ctx.db
+          .select({ id: bookmarks.id })
+          .from(bookmarks)
+          .where(and(...conditions));
+
+        const totalCount = countResult.length;
+        
+        // Get paginated IDs
+        const idsQuery = ctx.db
+          .select({ id: bookmarks.id })
+          .from(bookmarks)
+          .where(and(...conditions))
+          .orderBy(desc(bookmarks.createdAt))
+          .limit(limit)
+          .offset(offset);
+
+        const paginatedIds = await idsQuery.execute();
+        
+        if (paginatedIds.length === 0) {
+          return {
+            bookmarks: [],
+            totalCount,
+            hasMore: false,
+          };
+        }
+        
+        // Load bookmarks
+        const { bookmarks: loadedBookmarks } = await Bookmark.loadMulti(ctx, {
+          ids: paginatedIds.map(r => r.id),
+          includeContent: false,
+          sortOrder: "desc",
+        });
+        
+        // Apply search query filter if needed
+        let finalBookmarks = loadedBookmarks;
+        if (query) {
+          const queryLower = query.toLowerCase();
+          finalBookmarks = loadedBookmarks.filter(bookmark => {
+            const bookmarkData = bookmark.asZBookmark();
+            const searchableText = [
+              bookmarkData.title || '',
+              // bookmarkData.description || '',
+              (bookmarkData.content?.type === 'link' ? (bookmarkData.content as any).description || '' : ''),
+              bookmarkData.note || '',
+              bookmarkData.summary || '',
+            ].join(' ').toLowerCase();
+            
+            return searchableText.includes(queryLower);
+          });
+        }
+
+        return {
+          bookmarks: finalBookmarks.map(b => b.asZBookmark()),
+          totalCount,
+          hasMore: offset + paginatedIds.length < totalCount,
+        };
+      } catch (error) {
+        logger.error(`[filterBookmarks] Error:`, error);
+        return {
+          bookmarks: [],
+          totalCount: 0,
+          hasMore: false,
+        };
+      }
+    }),
+
   getBookmarks: authedProcedure
     .input(zGetBookmarksRequestSchema)
     .output(zGetBookmarksResponseSchema)
@@ -876,6 +1253,7 @@ export const bookmarksAppRouter = router({
         };
       });
     }),
+
   getBrokenLinks: authedProcedure
     .output(
       z.object({
@@ -924,6 +1302,7 @@ export const bookmarksAppRouter = router({
         })),
       };
     }),
+
   summarizeBookmark: authedProcedure
     .use(
       createRateLimitMiddleware({

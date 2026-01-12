@@ -21,6 +21,7 @@ import { RuleEngineWorker } from "./workers/ruleEngineWorker";
 import { SearchIndexingWorker } from "./workers/searchWorker";
 import { VideoWorker } from "./workers/videoWorker";
 import { WebhookWorker } from "./workers/webhookWorker";
+import { VideoTranscriptionWorker } from "./workers/videoTranscriptionWorker";
 
 const workerBuilders = {
   crawler: () => CrawlerWorker.build(),
@@ -32,6 +33,7 @@ const workerBuilders = {
   assetPreprocessing: () => AssetPreprocessingWorker.build(),
   webhook: () => WebhookWorker.build(),
   ruleEngine: () => RuleEngineWorker.build(),
+  videoTranscription: () => VideoTranscriptionWorker.build(),
 } as const;
 
 type WorkerName = keyof typeof workerBuilders;
@@ -90,6 +92,10 @@ async function main() {
   }
   await httpServer.stop();
   process.exit(0);
+
+   // Initialize video transcription worker
+  const videoTranscriptionWorker = await VideoTranscriptionWorker.build();
+  await videoTranscriptionWorker.run();
 }
 
 main();

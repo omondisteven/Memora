@@ -1,3 +1,4 @@
+// apps/web/components/dashboard/bookmarks/SummarizeBookmarkArea.tsx
 import React from "react";
 import { ActionButton } from "@/components/ui/action-button";
 import { MarkdownReadonly } from "@/components/ui/markdown/markdown-readonly";

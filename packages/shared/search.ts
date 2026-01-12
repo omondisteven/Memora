@@ -1,3 +1,4 @@
+// packages/shared/search.ts
 import { z } from "zod";
 
 import { PluginManager, PluginType } from "./plugins";

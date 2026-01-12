@@ -1,3 +1,4 @@
+# docker\Dockerfile
 # ---------------------------------------------------------
 # Builder Stage
 # ---------------------------------------------------------
@@ -9,6 +10,12 @@ WORKDIR /app
 RUN apt-get update && \
     apt-get install -y python3 g++ make git curl && \
     rm -rf /var/lib/apt/lists/*
+
+# Use a process manager to run both services
+RUN npm install -g pm2
+
+# Copy process configuration
+COPY ecosystem.config.js ./
 
 # Install pnpm globally
 RUN npm install -g pnpm@9
@@ -78,6 +85,9 @@ COPY --from=builder /app/packages/db/dist ./packages/db/dist
 
 # Expose port for web app
 EXPOSE 3000
+
+# Start both services
+CMD ["pm2-runtime", "ecosystem.config.js"]
 
 # Start web server
 WORKDIR /app/apps/web

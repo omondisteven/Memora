@@ -1,0 +1,29 @@
+
+> @karakeep/workers@0.1.0 start C:\Teevos\Dev\karakeep_new\apps\workers
+> tsx index.ts
+
+📂 Using database file: C:\Teevos\Dev\karakeep_new\packages\db\db.db
+2026-01-10T08:34:34.701Z [32minfo[39m: Plugins (Last one wins):
+2026-01-10T08:34:34.830Z [32minfo[39m:   search:
+2026-01-10T08:34:34.830Z [32minfo[39m:   queue:
+2026-01-10T08:34:34.830Z [32minfo[39m:     - Liteque
+2026-01-10T08:34:34.831Z [32minfo[39m:   ratelimit:
+2026-01-10T08:34:34.831Z [32minfo[39m:     - In-Memory Rate Limiter
+📦 Using Liteque queue DB: C:\Teevos\Dev\karakeep_new\packages\db\queue.db
+2026-01-10T08:34:34.986Z [32minfo[39m: Workers version: not set
+2026-01-10T08:34:35.356Z [32minfo[39m: [crawler] Loading adblocker ...
+2026-01-10T08:34:35.357Z [32minfo[39m: Starting inference worker ...
+2026-01-10T08:34:35.358Z [32minfo[39m: Starting search indexing worker ...
+2026-01-10T08:34:35.358Z [32minfo[39m: Starting feed worker ...
+2026-01-10T08:34:35.359Z [32minfo[39m: Starting asset preprocessing worker ...
+2026-01-10T08:34:35.359Z [32minfo[39m: Starting webhook worker ...
+2026-01-10T08:34:35.359Z [32minfo[39m: Starting rule engine worker ...
+2026-01-10T08:34:35.373Z [32minfo[39m: Listening on http://127.0.0.1:50293
+2026-01-10T08:34:35.640Z [32minfo[39m: Running in browserless mode
+2026-01-10T08:34:35.640Z [32minfo[39m: Starting crawler worker ...
+2026-01-10T08:34:35.641Z [32minfo[39m: [Crawler] Not defined in the server configuration BROWSER_COOKIE_PATH
+2026-01-10T08:34:35.642Z [32minfo[39m: [video-transcription] worker started
+2026-01-10T08:47:06.789Z [32minfo[39m: [ruleEngine][5268] Completed successfully
+Terminate batch job (Y/N)? 
+ ELIFECYCLE  Command failed with exit code 130.
+Terminate batch job (Y/N)? 

@@ -121,6 +121,48 @@ export const VideoWorkerQueue = QUEUE_CLIENT.createQueue<ZVideoRequest>(
 );
 
 // ---------------------------------------------------------------------------
+// Video Transcription Worker
+// ---------------------------------------------------------------------------
+export const zVideoTranscriptionRequestSchema = z.object({
+  bookmarkId: z.string(),
+  sourceUrl: z.string(),
+  language: z.string().optional(),
+});
+
+export type VideoTranscriptionRequest =
+  z.infer<typeof zVideoTranscriptionRequestSchema>;
+
+export const VideoTranscriptionQueue =
+  QUEUE_CLIENT.createQueue<VideoTranscriptionRequest>(
+    "video_transcription_queue",
+    {
+      defaultJobArgs: { numRetries: 3 },
+      keepFailedJobs: false,
+    },
+  );
+
+
+// Helper to enqueue
+export async function enqueueVideoTranscription(
+  bookmarkId: string,
+  sourceUrl: string,
+  opts?: Omit<EnqueueOptions, "idempotencyKey">,
+) {
+  await VideoTranscriptionQueue.enqueue(
+    { bookmarkId, sourceUrl },
+    {
+      ...opts,
+      idempotencyKey: `video-transcription:${bookmarkId}`,
+    },
+  );
+}
+
+
+export type ZVideoTranscriptionRequest = z.infer<
+  typeof zVideoTranscriptionRequestSchema
+>;  
+
+// ---------------------------------------------------------------------------
 // Feed Worker
 // ---------------------------------------------------------------------------
 export const zFeedRequestSchema = z.object({ feedId: z.string() });

@@ -1,0 +1,232 @@
+
+> @karakeep/web@0.1.0 dev C:\Teevos\Dev\karakeep_new\apps\web
+> next dev
+
+   ▲ Next.js 15.3.3
+   - Local:        http://localhost:3000
+   - Network:      http://172.25.192.1:3000
+
+ ✓ Starting...
+ ⚠ Invalid next.config.mjs options detected: 
+ ⚠     Unrecognized key(s) in object: 'swcMinify'
+ ⚠ See more info here: https://nextjs.org/docs/messages/invalid-next-config
+> [PWA] PWA support is disabled
+> [PWA] PWA support is disabled
+ ✓ Ready in 45.7s
+ ○ Compiling /_not-found ...
+Browserslist: browsers data (caniuse-lite) is 8 months old. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+ ✓ Compiled / in 66.3s (2162 modules)
+📂 Using database file: C:\Teevos\Dev\karakeep_new\packages\db\db.db
+2026-01-10T08:36:33.236Z [32minfo[39m: Plugins (Last one wins):
+2026-01-10T08:36:33.241Z [32minfo[39m:   search:
+2026-01-10T08:36:33.241Z [32minfo[39m:   queue:
+2026-01-10T08:36:33.242Z [32minfo[39m:     - Liteque
+2026-01-10T08:36:33.242Z [32minfo[39m:   ratelimit:
+2026-01-10T08:36:33.242Z [32minfo[39m:     - In-Memory Rate Limiter
+📦 Using Liteque queue DB: C:\Teevos\Dev\karakeep_new\packages\db\queue.db
+ GET / 307 in 1737ms
+ ✓ Compiled in 4.9s (2148 modules)
+📂 Using database file: C:\Teevos\Dev\karakeep_new\packages\db\db.db
+2026-01-10T08:36:40.630Z [32minfo[39m: Plugins (Last one wins):
+2026-01-10T08:36:40.631Z [32minfo[39m:   search:
+2026-01-10T08:36:40.631Z [32minfo[39m:   queue:
+2026-01-10T08:36:40.631Z [32minfo[39m:     - Liteque
+2026-01-10T08:36:40.631Z [32minfo[39m:   ratelimit:
+2026-01-10T08:36:40.632Z [32minfo[39m:     - In-Memory Rate Limiter
+📦 Using Liteque queue DB: C:\Teevos\Dev\karakeep_new\packages\db\queue.db
+ GET / 307 in 937ms
+ ○ Compiling /dashboard/bookmarks ...
+ ✓ Compiled /dashboard/bookmarks in 36.3s (6375 modules)
+📂 Using database file: C:\Teevos\Dev\karakeep_new\packages\db\db.db
+2026-01-10T08:41:33.697Z [32minfo[39m: Plugins (Last one wins):
+2026-01-10T08:41:33.698Z [32minfo[39m:   search:
+2026-01-10T08:41:33.699Z [32minfo[39m:   queue:
+2026-01-10T08:41:33.699Z [32minfo[39m:     - Liteque
+2026-01-10T08:41:33.699Z [32minfo[39m:   ratelimit:
+2026-01-10T08:41:33.699Z [32minfo[39m:     - In-Memory Rate Limiter
+📦 Using Liteque queue DB: C:\Teevos\Dev\karakeep_new\packages\db\queue.db
+ GET /dashboard/bookmarks 200 in 109848ms
+ ✓ Compiled in 26s (2352 modules)
+ ✓ Compiled in 1124ms (2352 modules)
+ ✓ Compiled in 557ms (2352 modules)
+ ✓ Compiled in 618ms (2352 modules)
+ ✓ Compiled in 789ms (2352 modules)
+ ✓ Compiled in 2s (2352 modules)
+ ✓ Compiled in 2.2s (2352 modules)
+ ✓ Compiled in 3.7s (2352 modules)
+ ✓ Compiled in 375ms (2352 modules)
+ ○ Compiling /api/[[...route]] ...
+ ✓ Compiled /favicon.ico in 19.8s (4013 modules)
+📂 Using database file: C:\Teevos\Dev\karakeep_new\packages\db\db.db
+2026-01-10T08:43:10.105Z [32minfo[39m: Plugins (Last one wins):
+2026-01-10T08:43:10.107Z [32minfo[39m:   search:
+2026-01-10T08:43:10.107Z [32minfo[39m:   queue:
+2026-01-10T08:43:10.107Z [32minfo[39m:     - Liteque
+2026-01-10T08:43:10.107Z [32minfo[39m:   ratelimit:
+2026-01-10T08:43:10.107Z [32minfo[39m:     - In-Memory Rate Limiter
+📦 Using Liteque queue DB: C:\Teevos\Dev\karakeep_new\packages\db\queue.db
+ GET /favicon.ico 200 in 31832ms
+ ✓ Compiled in 16.6s (2352 modules)
+ ✓ Compiled in 803ms (2352 modules)
+ ✓ Compiled in 586ms (2352 modules)
+ ✓ Compiled in 614ms (2352 modules)
+ ✓ Compiled in 551ms (2352 modules)
+ ✓ Compiled in 848ms (2352 modules)
+ ✓ Compiled in 421ms (2352 modules)
+ ✓ Compiled in 570ms (2352 modules)
+ ✓ Compiled in 696ms (2352 modules)
+ ✓ Compiled in 435ms (2352 modules)
+📂 Using database file: C:\Teevos\Dev\karakeep_new\packages\db\db.db
+2026-01-10T08:43:34.909Z [32minfo[39m: Plugins (Last one wins):
+2026-01-10T08:43:34.981Z [32minfo[39m:   search:
+2026-01-10T08:43:34.982Z [32minfo[39m:   queue:
+2026-01-10T08:43:34.982Z [32minfo[39m:     - Liteque
+2026-01-10T08:43:34.982Z [32minfo[39m:   ratelimit:
+2026-01-10T08:43:34.983Z [32minfo[39m:     - In-Memory Rate Limiter
+📦 Using Liteque queue DB: C:\Teevos\Dev\karakeep_new\packages\db\queue.db
+2026-01-10T08:43:35.552Z [32minfo[39m: <-- GET /api/assets/79ba6f1c-3188-4e0a-8ebb-d489ed1733c9
+2026-01-10T08:43:35.869Z [32minfo[39m: <-- GET /api/assets/e37270ac-5774-4a39-bb6e-803a427b6507
+2026-01-10T08:43:35.880Z [32minfo[39m: <-- GET /api/assets/1306b73a-a263-4866-9562-74341761fc1a
+2026-01-10T08:43:35.893Z [32minfo[39m: <-- GET /api/assets/4f8adc2a-2c86-4eb8-8b68-da20c89082fd
+2026-01-10T08:43:35.904Z [32minfo[39m: <-- GET /api/assets/89254c98-d5c4-49a9-9e10-42e8f79c8ab3
+2026-01-10T08:43:35.914Z [32minfo[39m: <-- GET /api/assets/a24ff058-128a-480e-8de7-5768b3c72efc
+2026-01-10T08:43:35.919Z [32minfo[39m: <-- GET /api/assets/1aae2355-ad11-4343-b24d-aa340e253f79
+2026-01-10T08:43:35.923Z [32minfo[39m: <-- GET /api/assets/c550e563-b1a4-4867-9033-8cbe570f60d9
+2026-01-10T08:43:35.935Z [32minfo[39m: <-- GET /api/assets/3e114156-c96e-4f36-ac43-fa317ec20c7d
+2026-01-10T08:43:35.945Z [32minfo[39m: <-- GET /api/assets/2bdeb874-2cee-46ed-bc06-e32be87733eb
+2026-01-10T08:43:35.948Z [32minfo[39m: <-- GET /api/assets/82f463ae-37cc-4049-8846-1176cd954cc6
+2026-01-10T08:43:35.952Z [32minfo[39m: <-- GET /api/assets/500d226c-17a2-4d96-bdd7-1f8904b502ce
+2026-01-10T08:43:35.954Z [32minfo[39m: <-- GET /api/assets/e4f81ad4-2794-4f16-aeb4-46e7d1a58a29
+2026-01-10T08:43:35.958Z [32minfo[39m: <-- GET /api/assets/7150cb14-9742-4f10-aab2-66bc0dc8fe81
+2026-01-10T08:43:35.961Z [32minfo[39m: <-- GET /api/assets/03407047-3588-46ce-aba0-fb4168872764
+2026-01-10T08:43:35.968Z [32minfo[39m: <-- GET /api/assets/f4097a56-12f3-4b60-ab47-1bf78a7db13c
+2026-01-10T08:43:35.973Z [32minfo[39m: <-- GET /api/trpc/users.whoami,lists.stats,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,bookmarks.getBookmarks?batch=1&input=%7B%220%22%3A%7B%22json%22%3Anull%2C%22meta%22%3A%7B%22values%22%3A%5B%22undefined%22%5D%7D%7D%2C%221%22%3A%7B%22json%22%3Anull%2C%22meta%22%3A%7B%22values%22%3A%5B%22undefined%22%5D%7D%7D%2C%222%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22fw9d3u3le9l6a8wj1bv3ns1t%22%7D%7D%2C%223%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22ff6lew4zwwafwd36awx9xuwm%22%7D%7D%2C%224%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22t6khzu015ahq2aqs3a78q0u4%22%7D%7D%2C%225%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22qoylhisftp218epdvoqyxugt%22%7D%7D%2C%226%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22kwya9wbmr5lxyigqztrvztmu%22%7D%7D%2C%227%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22p7fvajwvghhrinwxegcqkllh%22%7D%7D%2C%228%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22qstl7dbhu6gabolywqag8skv%22%7D%7D%2C%229%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22yxo1bx0jtpmcbt0nw1e953wz%22%7D%7D%2C%2210%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22ld4tp91yf3vuzyfa6m6amlug%22%7D%7D%2C%2211%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22kuqr9mr478sm8cd0kiab88ve%22%7D%7D%2C%2212%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22f3k7ai7gkxg3vcjoxm9cisg8%22%7D%7D%2C%2213%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22bgagv8rtl137q4e1plos48v5%22%7D%7D%2C%2214%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22v8lsegx2pes6yrkyj1t911d3%22%7D%7D%2C%2215%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22i33kr9l4cv8ujheitj6n4hs1%22%7D%7D%2C%2216%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22bpeyw0wvv12lneefnmd2q8b6%22%7D%7D%2C%2217%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22t4tqa181r4udmx7oabrkoj11%22%7D%7D%2C%2218%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22w4we1e5hr5ckr01b7hv5pl4t%22%7D%7D%2C%2219%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22muza7d1o6w0e5h8h4qt2aiss%22%7D%7D%2C%2220%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22fcowsh7jyauact2tw7bto8tw%22%7D%7D%2C%2221%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22zd5u4x4tmvisxijqfaq2qxsi%22%7D%7D%2C%2222%22%3A%7B%22json%22%3A%7B%22archived%22%3Afalse%2C%22sortOrder%22%3A%22desc%22%2C%22includeContent%22%3Afalse%2C%22useCursorV2%22%3Atrue%2C%22direction%22%3A%22forward%22%7D%7D%7D
+2026-01-10T08:43:37.027Z [32minfo[39m: --> GET /api/trpc/users.whoami,lists.stats,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,bookmarks.getBookmarks?batch=1&input=%7B%220%22%3A%7B%22json%22%3Anull%2C%22meta%22%3A%7B%22values%22%3A%5B%22undefined%22%5D%7D%7D%2C%221%22%3A%7B%22json%22%3Anull%2C%22meta%22%3A%7B%22values%22%3A%5B%22undefined%22%5D%7D%7D%2C%222%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22fw9d3u3le9l6a8wj1bv3ns1t%22%7D%7D%2C%223%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22ff6lew4zwwafwd36awx9xuwm%22%7D%7D%2C%224%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22t6khzu015ahq2aqs3a78q0u4%22%7D%7D%2C%225%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22qoylhisftp218epdvoqyxugt%22%7D%7D%2C%226%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22kwya9wbmr5lxyigqztrvztmu%22%7D%7D%2C%227%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22p7fvajwvghhrinwxegcqkllh%22%7D%7D%2C%228%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22qstl7dbhu6gabolywqag8skv%22%7D%7D%2C%229%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22yxo1bx0jtpmcbt0nw1e953wz%22%7D%7D%2C%2210%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22ld4tp91yf3vuzyfa6m6amlug%22%7D%7D%2C%2211%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22kuqr9mr478sm8cd0kiab88ve%22%7D%7D%2C%2212%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22f3k7ai7gkxg3vcjoxm9cisg8%22%7D%7D%2C%2213%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22bgagv8rtl137q4e1plos48v5%22%7D%7D%2C%2214%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22v8lsegx2pes6yrkyj1t911d3%22%7D%7D%2C%2215%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22i33kr9l4cv8ujheitj6n4hs1%22%7D%7D%2C%2216%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22bpeyw0wvv12lneefnmd2q8b6%22%7D%7D%2C%2217%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22t4tqa181r4udmx7oabrkoj11%22%7D%7D%2C%2218%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22w4we1e5hr5ckr01b7hv5pl4t%22%7D%7D%2C%2219%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22muza7d1o6w0e5h8h4qt2aiss%22%7D%7D%2C%2220%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22fcowsh7jyauact2tw7bto8tw%22%7D%7D%2C%2221%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22zd5u4x4tmvisxijqfaq2qxsi%22%7D%7D%2C%2222%22%3A%7B%22json%22%3A%7B%22archived%22%3Afalse%2C%22sortOrder%22%3A%22desc%22%2C%22includeContent%22%3Afalse%2C%22useCursorV2%22%3Atrue%2C%22direction%22%3A%22forward%22%7D%7D%7D [32m200[0m 1s
+ GET /api/trpc/users.whoami,lists.stats,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,lists.getListsOfBookmark,bookmarks.getBookmarks?batch=1&input=%7B%220%22%3A%7B%22json%22%3Anull%2C%22meta%22%3A%7B%22values%22%3A%5B%22undefined%22%5D%7D%7D%2C%221%22%3A%7B%22json%22%3Anull%2C%22meta%22%3A%7B%22values%22%3A%5B%22undefined%22%5D%7D%7D%2C%222%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22fw9d3u3le9l6a8wj1bv3ns1t%22%7D%7D%2C%223%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22ff6lew4zwwafwd36awx9xuwm%22%7D%7D%2C%224%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22t6khzu015ahq2aqs3a78q0u4%22%7D%7D%2C%225%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22qoylhisftp218epdvoqyxugt%22%7D%7D%2C%226%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22kwya9wbmr5lxyigqztrvztmu%22%7D%7D%2C%227%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22p7fvajwvghhrinwxegcqkllh%22%7D%7D%2C%228%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22qstl7dbhu6gabolywqag8skv%22%7D%7D%2C%229%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22yxo1bx0jtpmcbt0nw1e953wz%22%7D%7D%2C%2210%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22ld4tp91yf3vuzyfa6m6amlug%22%7D%7D%2C%2211%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22kuqr9mr478sm8cd0kiab88ve%22%7D%7D%2C%2212%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22f3k7ai7gkxg3vcjoxm9cisg8%22%7D%7D%2C%2213%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22bgagv8rtl137q4e1plos48v5%22%7D%7D%2C%2214%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22v8lsegx2pes6yrkyj1t911d3%22%7D%7D%2C%2215%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22i33kr9l4cv8ujheitj6n4hs1%22%7D%7D%2C%2216%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22bpeyw0wvv12lneefnmd2q8b6%22%7D%7D%2C%2217%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22t4tqa181r4udmx7oabrkoj11%22%7D%7D%2C%2218%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22w4we1e5hr5ckr01b7hv5pl4t%22%7D%7D%2C%2219%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22muza7d1o6w0e5h8h4qt2aiss%22%7D%7D%2C%2220%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22fcowsh7jyauact2tw7bto8tw%22%7D%7D%2C%2221%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22zd5u4x4tmvisxijqfaq2qxsi%22%7D%7D%2C%2222%22%3A%7B%22json%22%3A%7B%22archived%22%3Afalse%2C%22sortOrder%22%3A%22desc%22%2C%22includeContent%22%3Afalse%2C%22useCursorV2%22%3Atrue%2C%22direction%22%3A%22forward%22%7D%7D%7D 200 in 42774ms
+2026-01-10T08:43:37.433Z [32minfo[39m: --> GET /api/assets/79ba6f1c-3188-4e0a-8ebb-d489ed1733c9 [32m200[0m 2s
+2026-01-10T08:43:37.434Z [32minfo[39m: --> GET /api/assets/e37270ac-5774-4a39-bb6e-803a427b6507 [32m200[0m 2s
+2026-01-10T08:43:37.436Z [32minfo[39m: --> GET /api/assets/4f8adc2a-2c86-4eb8-8b68-da20c89082fd [32m200[0m 2s
+2026-01-10T08:43:37.437Z [32minfo[39m: --> GET /api/assets/89254c98-d5c4-49a9-9e10-42e8f79c8ab3 [32m200[0m 2s
+2026-01-10T08:43:37.438Z [32minfo[39m: --> GET /api/assets/a24ff058-128a-480e-8de7-5768b3c72efc [32m200[0m 2s
+2026-01-10T08:43:37.439Z [32minfo[39m: --> GET /api/assets/1aae2355-ad11-4343-b24d-aa340e253f79 [32m200[0m 2s
+2026-01-10T08:43:37.440Z [32minfo[39m: --> GET /api/assets/c550e563-b1a4-4867-9033-8cbe570f60d9 [32m200[0m 2s
+2026-01-10T08:43:37.441Z [32minfo[39m: --> GET /api/assets/82f463ae-37cc-4049-8846-1176cd954cc6 [32m200[0m 1s
+2026-01-10T08:43:37.443Z [32minfo[39m: --> GET /api/assets/2bdeb874-2cee-46ed-bc06-e32be87733eb [32m200[0m 1s
+2026-01-10T08:43:37.445Z [32minfo[39m: --> GET /api/assets/1306b73a-a263-4866-9562-74341761fc1a [32m200[0m 2s
+2026-01-10T08:43:37.446Z [32minfo[39m: --> GET /api/assets/3e114156-c96e-4f36-ac43-fa317ec20c7d [32m200[0m 2s
+2026-01-10T08:43:37.447Z [32minfo[39m: --> GET /api/assets/7150cb14-9742-4f10-aab2-66bc0dc8fe81 [32m200[0m 1s
+2026-01-10T08:43:37.448Z [32minfo[39m: --> GET /api/assets/500d226c-17a2-4d96-bdd7-1f8904b502ce [32m200[0m 1s
+2026-01-10T08:43:37.449Z [32minfo[39m: --> GET /api/assets/03407047-3588-46ce-aba0-fb4168872764 [32m200[0m 1s
+2026-01-10T08:43:37.450Z [32minfo[39m: --> GET /api/assets/e4f81ad4-2794-4f16-aeb4-46e7d1a58a29 [32m200[0m 1s
+2026-01-10T08:43:37.451Z [32minfo[39m: --> GET /api/assets/f4097a56-12f3-4b60-ab47-1bf78a7db13c [32m200[0m 1s
+ GET /api/assets/79ba6f1c-3188-4e0a-8ebb-d489ed1733c9 200 in 58946ms
+ GET /api/assets/e37270ac-5774-4a39-bb6e-803a427b6507 200 in 58970ms
+ GET /api/assets/1aae2355-ad11-4343-b24d-aa340e253f79 200 in 58861ms
+ GET /api/assets/4f8adc2a-2c86-4eb8-8b68-da20c89082fd 200 in 58972ms
+ GET /api/assets/89254c98-d5c4-49a9-9e10-42e8f79c8ab3 200 in 58972ms
+ GET /api/assets/a24ff058-128a-480e-8de7-5768b3c72efc 200 in 58875ms
+ GET /api/assets/c550e563-b1a4-4867-9033-8cbe570f60d9 200 in 58864ms
+ GET /api/assets/2bdeb874-2cee-46ed-bc06-e32be87733eb 200 in 58829ms
+ GET /api/assets/1306b73a-a263-4866-9562-74341761fc1a 200 in 58982ms
+ GET /api/assets/3e114156-c96e-4f36-ac43-fa317ec20c7d 200 in 58865ms
+ GET /api/assets/82f463ae-37cc-4049-8846-1176cd954cc6 200 in 58830ms
+ GET /api/assets/f4097a56-12f3-4b60-ab47-1bf78a7db13c 200 in 58732ms
+ GET /api/assets/500d226c-17a2-4d96-bdd7-1f8904b502ce 200 in 59505ms
+ GET /api/assets/03407047-3588-46ce-aba0-fb4168872764 200 in 59479ms
+ GET /api/assets/e4f81ad4-2794-4f16-aeb4-46e7d1a58a29 200 in 59504ms
+ GET /api/assets/7150cb14-9742-4f10-aab2-66bc0dc8fe81 200 in 59488ms
+2026-01-10T08:44:37.023Z [32minfo[39m: <-- GET /api/trpc/lists.list,bookmarks.getBookmark?batch=1&input=%7B%220%22%3A%7B%22json%22%3Anull%2C%22meta%22%3A%7B%22values%22%3A%5B%22undefined%22%5D%7D%7D%2C%221%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22fw9d3u3le9l6a8wj1bv3ns1t%22%7D%7D%7D
+2026-01-10T08:44:37.046Z [32minfo[39m: --> GET /api/trpc/lists.list,bookmarks.getBookmark?batch=1&input=%7B%220%22%3A%7B%22json%22%3Anull%2C%22meta%22%3A%7B%22values%22%3A%5B%22undefined%22%5D%7D%7D%2C%221%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22fw9d3u3le9l6a8wj1bv3ns1t%22%7D%7D%7D [32m200[0m 23ms
+ GET /api/trpc/lists.list,bookmarks.getBookmark?batch=1&input=%7B%220%22%3A%7B%22json%22%3Anull%2C%22meta%22%3A%7B%22values%22%3A%5B%22undefined%22%5D%7D%7D%2C%221%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22fw9d3u3le9l6a8wj1bv3ns1t%22%7D%7D%7D 200 in 151ms
+📂 Using database file: C:\Teevos\Dev\karakeep_new\packages\db\db.db
+2026-01-10T08:45:03.095Z [32minfo[39m: Plugins (Last one wins):
+2026-01-10T08:45:03.170Z [32minfo[39m:   search:
+2026-01-10T08:45:03.172Z [32minfo[39m:   queue:
+2026-01-10T08:45:03.172Z [32minfo[39m:     - Liteque
+2026-01-10T08:45:03.172Z [32minfo[39m:   ratelimit:
+2026-01-10T08:45:03.172Z [32minfo[39m:     - In-Memory Rate Limiter
+📦 Using Liteque queue DB: C:\Teevos\Dev\karakeep_new\packages\db\queue.db
+2026-01-10T08:45:41.312Z [32minfo[39m: <-- GET /api/trpc/lists.list?batch=1&input=%7B%220%22%3A%7B%22json%22%3Anull%2C%22meta%22%3A%7B%22values%22%3A%5B%22undefined%22%5D%7D%7D%7D
+2026-01-10T08:45:41.322Z [32minfo[39m: --> GET /api/trpc/lists.list?batch=1&input=%7B%220%22%3A%7B%22json%22%3Anull%2C%22meta%22%3A%7B%22values%22%3A%5B%22undefined%22%5D%7D%7D%7D [32m200[0m 9ms
+ GET /api/trpc/lists.list?batch=1&input=%7B%220%22%3A%7B%22json%22%3Anull%2C%22meta%22%3A%7B%22values%22%3A%5B%22undefined%22%5D%7D%7D%7D 200 in 48ms
+📂 Using database file: C:\Teevos\Dev\karakeep_new\packages\db\db.db
+2026-01-10T08:45:47.858Z [32minfo[39m: Plugins (Last one wins):
+2026-01-10T08:45:47.861Z [32minfo[39m:   search:
+2026-01-10T08:45:47.861Z [32minfo[39m:   queue:
+2026-01-10T08:45:47.861Z [32minfo[39m:     - Liteque
+2026-01-10T08:45:47.861Z [32minfo[39m:   ratelimit:
+2026-01-10T08:45:47.862Z [32minfo[39m:     - In-Memory Rate Limiter
+📦 Using Liteque queue DB: C:\Teevos\Dev\karakeep_new\packages\db\queue.db
+2026-01-10T08:45:56.852Z [32minfo[39m: <-- POST /api/trpc/lists.create?batch=1
+2026-01-10T08:45:57.160Z [32minfo[39m: --> POST /api/trpc/lists.create?batch=1 [32m200[0m 307ms
+ POST /api/trpc/lists.create?batch=1 200 in 345ms
+2026-01-10T08:45:57.401Z [32minfo[39m: <-- GET /api/trpc/lists.list?batch=1&input=%7B%220%22%3A%7B%22json%22%3Anull%2C%22meta%22%3A%7B%22values%22%3A%5B%22undefined%22%5D%7D%7D%7D
+2026-01-10T08:45:57.414Z [32minfo[39m: --> GET /api/trpc/lists.list?batch=1&input=%7B%220%22%3A%7B%22json%22%3Anull%2C%22meta%22%3A%7B%22values%22%3A%5B%22undefined%22%5D%7D%7D%7D [32m200[0m 12ms
+ GET /api/trpc/lists.list?batch=1&input=%7B%220%22%3A%7B%22json%22%3Anull%2C%22meta%22%3A%7B%22values%22%3A%5B%22undefined%22%5D%7D%7D%7D 200 in 42ms
+📂 Using database file: C:\Teevos\Dev\karakeep_new\packages\db\db.db
+2026-01-10T08:46:02.760Z [32minfo[39m: <-- GET /api/trpc/lists.stats?batch=1&input=%7B%220%22%3A%7B%22json%22%3Anull%2C%22meta%22%3A%7B%22values%22%3A%5B%22undefined%22%5D%7D%7D%7D
+2026-01-10T08:46:02.812Z [32minfo[39m: --> GET /api/trpc/lists.stats?batch=1&input=%7B%220%22%3A%7B%22json%22%3Anull%2C%22meta%22%3A%7B%22values%22%3A%5B%22undefined%22%5D%7D%7D%7D [32m200[0m 52ms
+ GET /api/trpc/lists.stats?batch=1&input=%7B%220%22%3A%7B%22json%22%3Anull%2C%22meta%22%3A%7B%22values%22%3A%5B%22undefined%22%5D%7D%7D%7D 200 in 784ms
+2026-01-10T08:46:06.129Z [32minfo[39m: Plugins (Last one wins):
+2026-01-10T08:46:06.133Z [32minfo[39m:   search:
+2026-01-10T08:46:06.134Z [32minfo[39m:   queue:
+2026-01-10T08:46:06.134Z [32minfo[39m:     - Liteque
+2026-01-10T08:46:06.134Z [32minfo[39m:   ratelimit:
+2026-01-10T08:46:06.134Z [32minfo[39m:     - In-Memory Rate Limiter
+📦 Using Liteque queue DB: C:\Teevos\Dev\karakeep_new\packages\db\queue.db
+2026-01-10T08:46:35.319Z [32minfo[39m: <-- POST /api/trpc/lists.addToList?batch=1
+2026-01-10T08:46:50.775Z [32minfo[39m: --> POST /api/trpc/lists.addToList?batch=1 [32m200[0m 15s
+ POST /api/trpc/lists.addToList?batch=1 200 in 27595ms
+📂 Using database file: C:\Teevos\Dev\karakeep_new\packages\db\db.db
+2026-01-10T08:46:50.072Z [32minfo[39m: Plugins (Last one wins):
+2026-01-10T08:46:50.075Z [32minfo[39m:   search:
+2026-01-10T08:46:50.075Z [32minfo[39m:   queue:
+2026-01-10T08:46:50.075Z [32minfo[39m:     - Liteque
+2026-01-10T08:46:50.075Z [32minfo[39m:   ratelimit:
+2026-01-10T08:46:50.075Z [32minfo[39m:     - In-Memory Rate Limiter
+📦 Using Liteque queue DB: C:\Teevos\Dev\karakeep_new\packages\db\queue.db
+2026-01-10T08:46:52.082Z [32minfo[39m: <-- GET /api/trpc/lists.getListsOfBookmark,lists.stats?batch=1&input=%7B%220%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22fw9d3u3le9l6a8wj1bv3ns1t%22%7D%7D%2C%221%22%3A%7B%22json%22%3Anull%2C%22meta%22%3A%7B%22values%22%3A%5B%22undefined%22%5D%7D%7D%7D
+2026-01-10T08:46:52.136Z [32minfo[39m: --> GET /api/trpc/lists.getListsOfBookmark,lists.stats?batch=1&input=%7B%220%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22fw9d3u3le9l6a8wj1bv3ns1t%22%7D%7D%2C%221%22%3A%7B%22json%22%3Anull%2C%22meta%22%3A%7B%22values%22%3A%5B%22undefined%22%5D%7D%7D%7D [32m200[0m 53ms
+ GET /api/trpc/lists.getListsOfBookmark,lists.stats?batch=1&input=%7B%220%22%3A%7B%22json%22%3A%7B%22bookmarkId%22%3A%22fw9d3u3le9l6a8wj1bv3ns1t%22%7D%7D%2C%221%22%3A%7B%22json%22%3Anull%2C%22meta%22%3A%7B%22values%22%3A%5B%22undefined%22%5D%7D%7D%7D 200 in 758ms
+📂 Using database file: C:\Teevos\Dev\karakeep_new\packages\db\db.db
+ ✓ Compiled in 58.6s (2366 modules)
+ ○ Compiling /dashboard/bookmarks ...
+2026-01-10T08:46:59.100Z [32minfo[39m: Plugins (Last one wins):
+2026-01-10T08:46:59.102Z [32minfo[39m:   search:
+2026-01-10T08:46:59.103Z [32minfo[39m:   queue:
+2026-01-10T08:46:59.103Z [32minfo[39m:     - Liteque
+2026-01-10T08:46:59.103Z [32minfo[39m:   ratelimit:
+2026-01-10T08:46:59.103Z [32minfo[39m:     - In-Memory Rate Limiter
+📦 Using Liteque queue DB: C:\Teevos\Dev\karakeep_new\packages\db\queue.db
+ ✓ Compiled /dashboard/bookmarks in 10.1s (4107 modules)
+📂 Using database file: C:\Teevos\Dev\karakeep_new\packages\db\db.db
+2026-01-10T08:47:08.140Z [32minfo[39m: Plugins (Last one wins):
+2026-01-10T08:47:08.142Z [32minfo[39m:   search:
+2026-01-10T08:47:08.142Z [32minfo[39m:   queue:
+2026-01-10T08:47:08.142Z [32minfo[39m:     - Liteque
+2026-01-10T08:47:08.142Z [32minfo[39m:   ratelimit:
+2026-01-10T08:47:08.142Z [32minfo[39m:     - In-Memory Rate Limiter
+📦 Using Liteque queue DB: C:\Teevos\Dev\karakeep_new\packages\db\queue.db
+ GET /dashboard/bookmarks 200 in 22679ms
+ ✓ Compiled in 14.2s (2366 modules)
+ GET /dashboard/bookmarks 200 in 4904ms
+ ✓ Compiled in 5.2s (2366 modules)
+ GET /dashboard/bookmarks 200 in 128ms
+ ✓ Compiled in 564ms (2352 modules)
+ ✓ Compiled in 577ms (2352 modules)
+ ✓ Compiled in 1068ms (2352 modules)
+ ✓ Compiled in 715ms (2352 modules)
+ ✓ Compiled in 429ms (2352 modules)
+ ○ Compiling /api/auth/[...nextauth] ...
+ ✓ Compiled /favicon.ico in 7s (6475 modules)
+📂 Using database file: C:\Teevos\Dev\karakeep_new\packages\db\db.db
+ GET /favicon.ico 200 in 5570ms
+2026-01-10T08:47:43.706Z [32minfo[39m: Plugins (Last one wins):
+2026-01-10T08:47:43.707Z [32minfo[39m:   search:
+2026-01-10T08:47:43.707Z [32minfo[39m:   queue:
+2026-01-10T08:47:43.707Z [32minfo[39m:     - Liteque
+2026-01-10T08:47:43.707Z [32minfo[39m:   ratelimit:
+2026-01-10T08:47:43.707Z [32minfo[39m:     - In-Memory Rate Limiter
+📦 Using Liteque queue DB: C:\Teevos\Dev\karakeep_new\packages\db\queue.db

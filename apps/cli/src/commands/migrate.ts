@@ -1,3 +1,4 @@
+// apps\cli\src\commands\migrate.ts (Migration logic)
 import { stdin as input, stdout as output } from "node:process";
 import readline from "node:readline/promises";
 import { getGlobalOptions } from "@/lib/globals";

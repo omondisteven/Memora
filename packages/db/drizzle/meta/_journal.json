@@ -463,6 +463,27 @@
       "when": 1763335572156,
       "tag": "0065_collaborative_lists",
       "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "6",
+      "when": 1767035581852,
+      "tag": "0066_bored_songbird",
+      "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "6",
+      "when": 1767044256390,
+      "tag": "0067_dry_lightspeed",
+      "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "6",
+      "when": 1767541920758,
+      "tag": "0068_third_rocket_racer",
+      "breakpoints": true
     }
   ]
 }

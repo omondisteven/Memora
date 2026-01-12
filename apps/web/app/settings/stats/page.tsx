@@ -1,3 +1,4 @@
+// apps\web\app\settings\stats\page.tsx
 "use client";
 
 import { useMemo } from "react";

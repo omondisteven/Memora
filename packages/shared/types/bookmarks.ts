@@ -1,8 +1,9 @@
 // packages\shared\types\bookmarks.ts
-import { z } from "zod";
+import { string, z } from "zod";
 
 import { zCursorV2 } from "./pagination";
 import { zBookmarkTagSchema } from "./tags";
+import { text } from "stream/consumers";
 
 export const MAX_BOOKMARK_TITLE_LENGTH = 1000;
 
@@ -55,6 +56,16 @@ export const zBookmarkedLinkSchema = z.object({
   publisher: z.string().nullish(),
   datePublished: z.date().nullish(),
   dateModified: z.date().nullish(),
+
+  // ✅ ADDITION (safe, optional)
+    isProductPage: z.boolean().optional(),
+    price: string().nullish(),
+    originalPrice: string().nullish(),
+    currency: string().nullish(),
+    availability: string().nullish(),
+    brand: string().nullish(),
+    sku: string().nullish(),
+    productCategory: string().nullish(),
 });
 export type ZBookmarkedLink = z.infer<typeof zBookmarkedLinkSchema>;
 

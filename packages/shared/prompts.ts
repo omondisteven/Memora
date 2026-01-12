@@ -46,6 +46,7 @@ export function buildTextPrompt(
 You are an expert whose responsibility is to help with automatic tagging for a read-it-later app.
 Please analyze the TEXT_CONTENT below and suggest relevant tags that describe its key themes, topics, and main ideas. The rules are:
 - Aim for a variety of tags, including broad categories, specific keywords, and potential sub-genres.
+- If it's a products page, start with "products" as the first tag then include the rest of the tags, include Brand name as one of the tags.
 - The tags must be in ${lang}.
 - If the tag is not generic enough, don't include it.
 - The content can include text for cookie consent and privacy policy, ignore those while tagging.

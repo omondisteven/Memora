@@ -21,7 +21,7 @@ import {
 
 import { ZBookmarkList } from "@karakeep/shared/types/lists";
 
-import { EditListModal } from "../lists/EditListModal";
+import { EditListModal } from "./EditListModal_old";
 import DeleteListConfirmationDialog from "./DeleteListConfirmationDialog";
 import LeaveListConfirmationDialog from "./LeaveListConfirmationDialog";
 import { ManageCollaboratorsModal } from "./ManageCollaboratorsModal";

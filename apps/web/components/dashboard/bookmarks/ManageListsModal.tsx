@@ -1,4 +1,5 @@
-import { useState } from "react";
+// apps\web\components\dashboard\bookmarks\ManageListsModal.tsx
+import { useState } from "react"; // Add this import
 import { ActionButton } from "@/components/ui/action-button";
 import { Button } from "@/components/ui/button";
 import {
@@ -32,6 +33,7 @@ import {
 } from "@karakeep/shared-react/hooks/lists";
 
 import { BookmarkListSelector } from "../lists/BookmarkListSelector";
+import { EditListModal } from "../lists/EditListModal"; // Add this import
 import ArchiveBookmarkButton from "./action-buttons/ArchiveBookmarkButton";
 
 export default function ManageListsModal({
@@ -44,6 +46,7 @@ export default function ManageListsModal({
   setOpen: (open: boolean) => void;
 }) {
   const { t } = useTranslation();
+  const [showNewListModal, setShowNewListModal] = useState(false); // Add this state
   const formSchema = z.object({
     listId: z.string({
       required_error: "Please select a list",
@@ -117,102 +120,125 @@ export default function ManageListsModal({
       },
     });
 
-  return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent>
-        <Form {...form}>
-          <form
-            onSubmit={form.handleSubmit((value) => {
-              addToList({
-                bookmarkId: bookmarkId,
-                listId: value.listId,
-              });
-            })}
-          >
-            <DialogHeader>
-              <DialogTitle>Manage Lists</DialogTitle>
-            </DialogHeader>
-            {isLoading ? (
-              <LoadingSpinner className="my-4" />
-            ) : (
-              allLists && (
-                <ul className="flex flex-col gap-2 pb-2 pt-4">
-                  {alreadyInList?.lists.map((list) => (
-                    <li
-                      key={list.id}
-                      className="flex items-center justify-between rounded-lg border border-border bg-background px-2 py-1 text-foreground"
-                    >
-                      <p>
-                        {allLists
-                          .getPathById(list.id)!
-                          .map((l) => `${l.icon} ${l.name}`)
-                          .join(" / ")}
-                      </p>
-                      <ActionButton
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        loading={isDeleteFromListPending}
-                        onClick={() =>
-                          deleteFromList({ bookmarkId, listId: list.id })
-                        }
-                      >
-                        <X className="size-4" />
-                      </ActionButton>
-                    </li>
-                  ))}
-                </ul>
-              )
-            )}
+  // Handle new list creation
+  const handleNewListCreated = (newListId: string) => {
+    // Set the newly created list as selected
+    form.setValue("listId", newListId);
+    // Optionally, you could automatically add the bookmark to the new list
+    // addToList({ bookmarkId, listId: newListId });
+  };
 
-            <div className="pb-4">
-              <FormField
-                control={form.control}
-                name="listId"
-                render={({ field }) => {
-                  return (
-                    <FormItem>
-                      <FormControl>
-                        <BookmarkListSelector
-                          value={field.value}
-                          hideBookmarkIds={alreadyInList?.lists.map(
-                            (l) => l.id,
-                          )}
-                          onChange={field.onChange}
-                          listTypes={["manual"]}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  );
-                }}
-              />
-            </div>
-            <DialogFooter className="sm:justify-end">
-              <DialogClose asChild>
-                <Button type="button" variant="secondary">
-                  {t("actions.close")}
-                </Button>
-              </DialogClose>
-              <ArchiveBookmarkButton
-                type="button"
-                bookmarkId={bookmarkId}
-                onDone={() => setOpen(false)}
-              >
-                <Archive className="mr-2 size-4" /> {t("actions.archive")}
-              </ArchiveBookmarkButton>
-              <ActionButton
-                type="submit"
-                loading={isAddingToListPending}
-                disabled={isAddingToListPending}
-              >
-                {t("actions.add")}
-              </ActionButton>
-            </DialogFooter>
-          </form>
-        </Form>
-      </DialogContent>
-    </Dialog>
+  return (
+    <>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <Form {...form}>
+            <form
+              onSubmit={form.handleSubmit((value) => {
+                addToList({
+                  bookmarkId: bookmarkId,
+                  listId: value.listId,
+                });
+              })}
+            >
+              <DialogHeader>
+                <DialogTitle>Manage Lists</DialogTitle>
+              </DialogHeader>
+              {isLoading ? (
+                <LoadingSpinner className="my-4" />
+              ) : (
+                allLists && (
+                  <ul className="flex flex-col gap-2 pb-2 pt-4">
+                    {alreadyInList?.lists.map((list) => (
+                      <li
+                        key={list.id}
+                        className="flex items-center justify-between rounded-lg border border-border bg-background px-2 py-1 text-foreground"
+                      >
+                        <p>
+                          {allLists
+                            .getPathById(list.id)!
+                            .map((l) => `${l.icon} ${l.name}`)
+                            .join(" / ")}
+                        </p>
+                        <ActionButton
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          loading={isDeleteFromListPending}
+                          onClick={() =>
+                            deleteFromList({ bookmarkId, listId: list.id })
+                          }
+                        >
+                          <X className="size-4" />
+                        </ActionButton>
+                      </li>
+                    ))}
+                  </ul>
+                )
+              )}
+
+              <div className="pb-4">
+                <FormField
+                  control={form.control}
+                  name="listId"
+                  render={({ field }) => {
+                    return (
+                      <FormItem>
+                        <FormControl>
+                          <BookmarkListSelector
+                            value={field.value}
+                            hideBookmarkIds={alreadyInList?.lists.map(
+                              (l) => l.id,
+                            )}
+                            onChange={field.onChange}
+                            listTypes={["manual"]}
+                            onNewListClick={() => setShowNewListModal(true)} // Add this
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    );
+                  }}
+                />
+              </div>
+              <DialogFooter className="sm:justify-end">
+                <DialogClose asChild>
+                  <Button type="button" variant="secondary">
+                    {t("actions.close")}
+                  </Button>
+                </DialogClose>
+                <ArchiveBookmarkButton
+                  type="button"
+                  bookmarkId={bookmarkId}
+                  onDone={() => setOpen(false)}
+                >
+                  <Archive className="mr-2 size-4" /> {t("actions.archive")}
+                </ArchiveBookmarkButton>
+                <ActionButton
+                  type="submit"
+                  loading={isAddingToListPending}
+                  disabled={isAddingToListPending}
+                >
+                  {t("actions.add")}
+                </ActionButton>
+              </DialogFooter>
+            </form>
+          </Form>
+        </DialogContent>
+      </Dialog>
+
+      {/* New List Modal */}
+      <EditListModal
+        open={showNewListModal}
+        setOpen={setShowNewListModal}
+        onSuccess={(newList) => {
+          // When a new list is created, update the form value
+          form.setValue("listId", newList.id);
+          // You could also automatically add the bookmark to the new list
+          // addToList({ bookmarkId, listId: newList.id });
+        }}
+      />
+    </>
   );
 }
 
